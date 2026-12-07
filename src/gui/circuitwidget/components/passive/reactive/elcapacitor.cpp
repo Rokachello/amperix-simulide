@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2018 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: evropski simbol (IEC 60617) z znakom +.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
@@ -46,14 +47,20 @@ void elCapacitor::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QW
 {
     Component::paint( p, option, widget );
 
+    // Amperix: simbol po IEC 60617 (evropski): pozitivna plošča prazna, negativna polna, znak +.
+    // Pozitivni priključek je lPin (levo): updateStep() javi okvaro, ko je V(lPin)-V(rPin) < 0.
     QPen pen = p->pen();
-    pen.setWidth(3);
-    p->setPen(pen);
-    
-    p->drawLine( 3,-7, 3, 7 );
-    p->drawLine(-3,-7, 3,-7 );
-    p->drawLine(-3, 7, 3, 7 );
-    p->drawLine(-3,-3,-3, 3 );
+    pen.setWidthF( 1.5 );
+    p->setPen( pen );
+
+    p->setBrush( Qt::NoBrush );
+    p->drawRect( QRectF(-4,-7, 2.5, 14 ) );              // plošča +
+
+    p->setBrush( pen.color() );
+    p->drawRect( QRectF( 1.5,-7, 2.5, 14 ) );            // plošča -
+
+    p->drawLine( QPointF(-9.5,-5 ), QPointF(-5.5,-5 ) ); // znak +
+    p->drawLine( QPointF(-7.5,-7 ), QPointF(-7.5,-3 ) );
 
     Component::paintSelected( p );
 }

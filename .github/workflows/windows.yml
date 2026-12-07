@@ -1,0 +1,70 @@
+# Gradnja prilagojenega SimulIDE 1.1.0 za Windows (64-bit, MinGW, Qt 5.15.2).
+# Ročni zagon: zavihek Actions -> Windows -> Run workflow. Oznaka v* (npr. v1.1.0-amperix.1)
+# ustvari izdajo z ZIP-om, ki ga študenti prenesejo.
+name: Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Qt 5.15.2 in MinGW 8.1
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: windows
+          target: desktop
+          arch: win64_mingw81
+          tools: "tools_mingw,qt.tools.win64_mingw810"
+          cache: true
+
+      - name: Prevodi (lrelease)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force resources/qm | Out-Null
+          Get-ChildItem resources/translations/*.ts, resources/translations/qt/*.ts | ForEach-Object {
+            lrelease $_.FullName -qm ("resources/qm/" + $_.BaseName + ".qm")
+          }
+
+      - name: Prevajanje
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:IQTA_TOOLS\mingw810_64\bin;$env:PATH"
+          $env:AMPERIX_BUILD_DATE = (Get-Date -Format "dd-MM-yy")
+          cd build_XX
+          qmake SimulIDE_Build.pro CONFIG+=release
+          mingw32-make -j4
+
+      - name: Paket (Qt knjižnice, podatki, primeri)
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:IQTA_TOOLS\mingw810_64\bin;$env:PATH"
+          $dst = "build_XX/executables/SimulIDE_1.1.0"
+          windeployqt --release --compiler-runtime --no-translations "$dst/simulide.exe"
+          Copy-Item -Recurse -Force resources/data "$dst/"
+          Copy-Item -Recurse -Force resources/examples "$dst/"
+          Copy-Item COPYING, README.md, AMPERIX-SPREMEMBE.md "$dst/"
+          $name = "SimulIDE-1.1.0-Amperix-Windows-64bit"
+          Rename-Item $dst $name
+          Compress-Archive -Path "build_XX/executables/$name" -DestinationPath "$name.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimulIDE-1.1.0-Amperix-Windows-64bit
+          path: SimulIDE-1.1.0-Amperix-Windows-64bit.zip
+
+      - name: Izdaja (samo ob oznaki v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SimulIDE-1.1.0-Amperix-Windows-64bit.zip

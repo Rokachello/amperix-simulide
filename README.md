@@ -1,3 +1,17 @@
+# SimulIDE 1.1.0 za Amperix
+
+Prilagojena različica simulatorja **SimulIDE 1.1.0** za učno platformo Amperix (doktorska raziskava).
+Datoteke `.sim1` ostanejo združljive z originalnim SimulIDE 1.1.0.
+
+**Prenos za Windows:** zavihek *Releases*, datoteka `SimulIDE-1.1.0-Amperix-Windows-64bit.zip`.
+Razpakiraj in zaženi `simulide.exe` (namestitev in skrbniške pravice niso potrebne).
+
+Spremembe: [AMPERIX-SPREMEMBE.md](AMPERIX-SPREMEMBE.md). Licenca: GNU GPL v3 ([COPYING](COPYING)).
+SimulIDE je delo Santiaga Gonzáleza in sodelavcev (https://simulide.com); ta repozitorij ni uradni
+projekt SimulIDE.
+
+---
+
 # SimulIDE 
 
 Electronic Circuit Simulator

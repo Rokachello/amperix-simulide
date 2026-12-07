@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka amperix v glavi datoteke.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -472,7 +473,8 @@ void Circuit::loadStrDoc( QString &doc )
 
 QString Circuit::circuitHeader()
 {
-    QString header = "<circuit version=\""+QString( APP_VERSION )+"\" rev=\""+QString( REVNO )+"\" ";
+    // Amperix: atribut amperix označi datoteko iz prilagojene različice (original ga prezre).
+    QString header = "<circuit version=\""+QString( APP_VERSION )+"\" rev=\""+QString( REVNO )+"\" amperix=\"1\" ";
     header += "stepSize=\""+QString::number( m_simulator->stepSize() )+"\" ";
     header += "stepsPS=\""+QString::number( m_simulator->stepsPerSec() )+"\" ";
     header += "NLsteps=\""+QString::number( m_simulator->maxNlSteps() )+"\" ";

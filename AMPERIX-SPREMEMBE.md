@@ -1,0 +1,25 @@
+# Spremembe glede na SimulIDE 1.1.0
+
+Ta program je **spremenjena različica** programa SimulIDE 1.1.0 (avtor Santiago González in
+sodelavci, https://simulide.com), izdana pod licenco GNU GPL v3 (datoteka `COPYING`). Izvirna koda je
+v prvem commitu tega repozitorija (eeTools/SimulIDE-dev, posnetek 5b19d5e1 z dne 2024-01-21).
+Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
+
+## 2026-12-07
+
+- **Elektrolitski kondenzator:** evropski simbol po IEC 60617 (pozitivna plošča prazna, negativna
+  polna) in jasen znak + pri pozitivnem priključku (levi priključek, `lPin`). Nova ikona v knjižnici.
+  Datoteke: `elcapacitor.cpp`, `src/icons/components/elcapacitor.png`.
+- **Oznaka različice:** okno »O programu« navede prilagojeno različico; glava shranjene datoteke ima
+  dodaten atribut `amperix="1"`, ki ga originalni SimulIDE prezre. Revizija je 2200 (številka je
+  potrebna, sicer SimulIDE ob odprtju datoteko obravnava kot staro in premakne žice).
+- **Gradnja za Windows:** delovni tok GitHub Actions (`.github/workflows/windows.yml`); v projektu
+  sta za Windows izklopljena koraka s `;` (prevodi in kopiranje), ki ju izvede delovni tok.
+
+Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
+
+# Changes from SimulIDE 1.1.0 (English)
+
+Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
+with a clear + sign; version marking (About dialog, `amperix="1"` in the file header, rev 2200);
+Windows build workflow. Files stay compatible with the original SimulIDE 1.1.0.

@@ -1,4 +1,6 @@
 
+# Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07:
+# revizija in datum za Windows, prevodi in kopiranje podatkov v delovnem toku (glej README).
 VERSION = "1.1.0"
 RELEASE = ""
 
@@ -106,11 +108,16 @@ CONFIG += warn_on
 CONFIG += no_qml_debug
 CONFIG *= c++11
 
-REV_NO = $$system( bzr revno )
+# Amperix: številka (neničelna), sicer SimulIDE ob odprtju datoteko obravnava kot staro.
+REV_NO = 2200
 DEFINES += REVNO=\\\"$$REV_NO\\\"
 DEFINES += APP_VERSION=\\\"$$VERSION$$RELEASE\\\"
 
-BUILD_DATE = $$system($(which date) +\"\\\"%d-%m-%y\\\"\")
+win32 {
+    BUILD_DATE = $$(AMPERIX_BUILD_DATE)
+} else {
+    BUILD_DATE = $$system($(which date) +\"\\\"%d-%m-%y\\\"\")
+}
 DEFINES += BUILDDATE=\\\"$$BUILD_DATE\\\"
 
 TARGET_NAME   = SimulIDE_$$VERSION$$RELEASE
@@ -151,8 +158,11 @@ runLrelease.commands = lrelease ../resources/translations/*.ts; \
 
 QMAKE_EXTRA_TARGETS += runLrelease
 QMAKE_EXTRA_TARGETS += copy2dest
-PRE_TARGETDEPS      += runLrelease
-POST_TARGETDEPS     += copy2dest
+# Amperix: v Windows (cmd) ukazov z ; ni mogoče izvesti; prevode in kopiranje izvede delovni tok.
+!win32 {
+    PRE_TARGETDEPS  += runLrelease
+    POST_TARGETDEPS += copy2dest
+}
 
 message( "-----------------------------------")
 message( "    "                               )
