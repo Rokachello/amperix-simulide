@@ -1,6 +1,7 @@
 ﻿/***************************************************************************
  *   Copyright (C) 2021 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: readSettings je virtualna (samodejno iskanje Arduino IDE).
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef COMPILER_H
@@ -52,7 +53,7 @@ class Compiler : public QObject, public CompBase
 
         bool isProjectFile( QString file ) { return m_fileList.contains( file ); }
 
-        void readSettings();
+        virtual void readSettings();
 
         bool checkCommand( QString c );
 

@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef INODEBUGGER_H
@@ -24,6 +25,7 @@ class InoDebugger : public AvrGccDebugger
 
         virtual QString toolPath() override { return m_arduinoPath; }
         virtual void setToolPath( QString path ) override;
+        virtual void readSettings() override;
 
         virtual bool upload() override;
         virtual int  compile( bool debug ) override;

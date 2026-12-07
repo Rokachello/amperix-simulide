@@ -1,10 +1,14 @@
 ﻿/***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE, ko pot ni nastavljena.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QApplication>
 #include <QSettings>
+#include <QProcessEnvironment>
+#include <QCoreApplication>
+#include <QDir>
 //#include <QDebug>
 
 #include "inodebugger.h"
@@ -142,6 +146,43 @@ bool InoDebugger::upload() // Copy hex file to Circuit folder, then upload
         QFile::copy( firmPath, m_firmware );
     }
     return BaseDebugger::upload();
+}
+
+// Amperix: če pot do Arduino IDE ni nastavljena, jo poišči na običajnih mestih, da študentu ni
+// treba ničesar nastavljati. Ročno nastavljena pot ima prednost (readSettings jo prebere prej).
+void InoDebugger::readSettings()
+{
+    Compiler::readSettings();
+    if( m_version != 0 ) return;
+
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    QStringList candidates;
+    candidates << QCoreApplication::applicationDirPath()+"/arduino/"; // priložen v paketu
+#ifdef Q_OS_WIN
+    candidates << env.value("LOCALAPPDATA")+"/Programs/Arduino IDE/"   // Arduino IDE 2, en uporabnik
+               << env.value("ProgramFiles")+"/Arduino IDE/"            // Arduino IDE 2, vsi uporabniki
+               << env.value("ProgramFiles")+"/Arduino/"                // Arduino 1.8
+               << env.value("ProgramFiles(x86)")+"/Arduino/";
+    QString exe = ".exe";
+#else
+    candidates << QDir::homePath()+"/arduino-ide/" << "/opt/arduino-ide/" << "/usr/share/arduino/";
+    QString exe = "";
+#endif
+    for( QString c : candidates )
+    {
+        c = QDir::fromNativeSeparators( c );
+        if( !QDir( c ).exists() ) continue;
+        bool v1 = QFile::exists( c+"arduino-builder"+exe );
+        bool v2 = QDir( c+"resources/app/" ).exists()
+               && !findFile( c+"resources/app/", "arduino-cli"+exe ).isEmpty();
+        if( !v1 && !v2 ) continue;
+        setToolPath( c );
+        if( m_version != 0 )
+        {
+            m_outPane->appendLine( "Arduino: najden samodejno v "+c );
+            return;
+        }
+    }
 }
 
 int InoDebugger::compile( bool debug )

@@ -16,6 +16,11 @@ Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
 - **Gradnja za Windows:** delovni tok GitHub Actions (`.github/workflows/windows.yml`); v projektu
   sta za Windows izklopljena koraka s `;` (prevodi in kopiranje), ki ju izvede delovni tok.
 
+- **Arduino brez nastavljanja poti:** če pot do Arduino IDE v nastavitvah prevajalnika ni nastavljena,
+  jo program poišče sam: mapa `arduino` poleg `simulide.exe`, `%LOCALAPPDATA%\Programs\Arduino IDE`,
+  `C:\Program Files\Arduino IDE`, `Program Files (x86)\Arduino` (Arduino 1.8). Ročno nastavljena pot
+  ima prednost. Datoteke: `inodebugger.cpp`, `inodebugger.h`, `compiler.h`.
+
 Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
 
 # Changes from SimulIDE 1.1.0 (English)
