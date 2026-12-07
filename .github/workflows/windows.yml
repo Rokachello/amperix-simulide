@@ -1,6 +1,7 @@
 # Gradnja prilagojenega SimulIDE 1.1.0 za Windows (64-bit, MinGW, Qt 5.15.2).
-# Ročni zagon: zavihek Actions -> Windows -> Run workflow. Oznaka v* (npr. v1.1.0-amperix.1)
-# ustvari izdajo z ZIP-om, ki ga študenti prenesejo.
+# Ročni zagon: zavihek Actions -> Windows -> Run workflow. Ko na GitHubu objaviš izdajo
+# (Releases -> Draft a new release, oznaka npr. v1.1.0-amperix.1), delovni tok zgradi ZIP in ga
+# priloži izdaji, da ga študenti prenesejo.
 name: Windows
 
 on:
@@ -8,6 +9,8 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -80,7 +83,7 @@ jobs:
           path: SimulIDE-1.1.0-Amperix-Windows-64bit.zip
 
       - name: Izdaja (samo ob oznaki v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: SimulIDE-1.1.0-Amperix-Windows-64bit.zip
