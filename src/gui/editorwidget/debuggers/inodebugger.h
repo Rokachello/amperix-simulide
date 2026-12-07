@@ -1,7 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE.
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE, pregleden izpis prevajanja.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef INODEBUGGER_H
@@ -36,6 +36,9 @@ class InoDebugger : public AvrGccDebugger
         virtual bool postProcess() override;
         
     private:
+        int report( QString sketchFile );
+        QString hintFor( QString msg );
+
         int m_version;
         int m_lastInoLine;
         int m_loopInoLine;

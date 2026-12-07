@@ -1,7 +1,7 @@
 ﻿/***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE, ko pot ni nastavljena.
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: samodejno iskanje Arduino IDE; skica se samodejno kopira v mapo s pravim imenom; pregleden izpis prevajanja.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QApplication>
@@ -9,9 +9,13 @@
 #include <QProcessEnvironment>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
 //#include <QDebug>
 
 #include "inodebugger.h"
+#include "codeeditor.h"
 #include "outpaneltext.h"
 #include "propdialog.h"
 #include "mainwindow.h"
@@ -269,23 +273,154 @@ int InoDebugger::compile( bool debug )
         if( !m_inclPath.isEmpty() )
             command += " --libraries "+addQuotes( m_inclPath );
     }
-    command += " "+addQuotes( m_file );
+    // Amperix: Arduino zahteva, da se mapa skice imenuje enako kot datoteka. Če uporabnik datoteke ni
+    // shranil v tako mapo, jo samodejno kopiramo v začasno mapo s pravim imenom (številke vrstic ostanejo enake).
+    QString sketchFile = m_file;
+    QString sketchDir  = QFileInfo( m_file ).absolutePath();
+    if( QDir( sketchDir ).dirName() != m_fileName )
+    {
+        QString tmpRoot = m_buildPath+"/sketch";
+        QDir( tmpRoot ).removeRecursively();
+        QString tmpDir = tmpRoot+"/"+m_fileName;
+        QDir().mkpath( tmpDir );
+        sketchFile = tmpDir+"/"+m_fileName+m_fileExt;
+        if( !QFile::copy( m_file, sketchFile ) )
+        {
+            m_outPane->appendLine( "\n    Napaka: datoteke ni mogoče kopirati v začasno mapo:\n    "+tmpDir );
+            QApplication::restoreOverrideCursor();
+            return -1;
+        }
+    }
+    command += " "+addQuotes( sketchFile );
     m_firmware = "";
 
-    m_outPane->appendLine( "\nExecuting:\n"+command+"\n" );
+    m_outPane->appendLine( "Prevajam "+m_fileName+m_fileExt+" za ploščo "+boardSource+" "+boardName+" ..." );
     m_compProcess.start( command );
     m_compProcess.waitForFinished(-1);
 
-    m_outPane->appendLine( "Build folder: "+m_buildPath );
-    m_outPane->appendLine( "SketchBook:   "+m_sketchBook );
-    m_outPane->appendLine( boardSource+" Board "+addQuotes( boardName ) );
-    m_outPane->appendLine( "" );
-
-    int error = getErrors();
+    int error = report( sketchFile );
     if( error == 0 ) compiled( m_buildPath+"/build/"+m_fileName+".ino.hex");
 
     QApplication::restoreOverrideCursor();
     return error;
+}
+
+// Amperix: pregleden izpis prevajanja namesto surovega izpisa arduino-cli.
+// Vrne 0 ob uspehu, številko vrstice prve napake ali -1, če prevajanje ni uspelo brez znane vrstice.
+int InoDebugger::report( QString sketchFile )
+{
+    QString out = QString::fromUtf8( m_compProcess.readAllStandardOutput() );
+    QString err = QString::fromUtf8( m_compProcess.readAllStandardError() );
+    QStringList lines = (out+"\n"+err).split("\n");
+    for( QString& l : lines ) l = l.trimmed().isEmpty() ? "" : l.remove("\r");
+
+    QString shortName = m_fileName+m_fileExt;
+    QString tmpPath   = QDir::fromNativeSeparators( sketchFile );
+
+    QRegularExpression diagRx( "^(.+?):(\\d+):(\\d+): (fatal error|error|warning): (.*)$" );
+    QRegularExpression progRx( "Sketch uses (\\d+) bytes \\((\\d+)%\\) of program storage space" );
+    QRegularExpression varRx ( "Global variables use (\\d+) bytes \\((\\d+)%\\)" );
+
+    int firstError = 0, warnings = 0, errors = 0;
+    QString progInfo, varInfo, details, rest;
+
+    for( int i=0; i<lines.size(); ++i )
+    {
+        QString line = lines.at( i );
+        if( line.isEmpty() ) continue;
+        if( line.contains( "has been deprecated" ) ) continue;       // opozorilo o zastarelem stikalu
+        if( line.startsWith( "Used library" ) || line.startsWith( "Used platform" ) ) { // tabela knjižnic
+            i++; while( i < lines.size() && !lines.at(i).isEmpty() ) i++;
+            continue;
+        }
+        QRegularExpressionMatch m = progRx.match( line );
+        if( m.hasMatch() ) { progInfo = m.captured(1)+" B ("+m.captured(2)+" % programskega pomnilnika)"; continue; }
+        m = varRx.match( line );
+        if( m.hasMatch() ) { varInfo = m.captured(1)+" B ("+m.captured(2)+" % pomnilnika za spremenljivke)"; continue; }
+
+        m = diagRx.match( line );
+        if( m.hasMatch() && QDir::fromNativeSeparators( m.captured(1) ).endsWith( shortName ) )
+        {
+            int  ln   = m.captured(2).toInt();
+            bool isErr = m.captured(4) != "warning";
+            QString msg = m.captured(5);
+            if( isErr ) { errors++; if( !firstError ) firstError = ln; m_editor->addError( ln ); }
+            else        { warnings++; m_editor->addWarning( ln ); }
+
+            details += QString( "\n  %1 v vrstici %2:\n    %3\n" ).arg( isErr ? "NAPAKA" : "Opozorilo" ).arg( ln ).arg( msg );
+            QString hint = hintFor( msg );
+            if( !hint.isEmpty() ) details += "    Namig: "+hint+"\n";
+            // vrstica kode in kazalec ^~~~
+            if( i+2 < lines.size() && lines.at(i+2).contains("^") )
+            {
+                details += "    "+lines.at(i+1).trimmed()+"\n";
+                i += 2;
+            }
+            continue;
+        }
+        if( line.startsWith( "Error during build" ) || line.startsWith( "exit status" ) ) continue;
+        if( line.startsWith( "Compilation failed" ) ) continue;
+        if( line.contains( "Please see" ) ) continue;
+        rest += "  "+QString( line ).replace( tmpPath, shortName ).replace( QDir::toNativeSeparators( tmpPath ), shortName )+"\n";
+    }
+
+    int exitCode = m_compProcess.exitCode();
+    bool failed = ( exitCode != 0 ) || ( errors > 0 );
+
+    if( !failed )
+    {
+        QString msg = "Prevedeno brez napak";
+        if( warnings ) msg += QString( " (%1 opozoril)" ).arg( warnings );
+        m_outPane->appendLine( "\n  "+msg+"." );
+        if( !progInfo.isEmpty() ) m_outPane->appendLine( "  Program: "+progInfo );
+        if( !varInfo.isEmpty() )  m_outPane->appendLine( "  Spremenljivke: "+varInfo );
+        if( !details.isEmpty() )  m_outPane->appendLine( details );
+        QFile f( m_file );
+        if( f.open( QIODevice::ReadOnly ) )
+        {
+            QString code = QString::fromUtf8( f.readAll() );
+            if( code.contains( "LED_BUILTIN" ) || code.contains( QRegularExpression( "\\b13\\b" ) ) )
+                m_outPane->appendLine( "\n  Vgrajena LED (pin 13, LED_BUILTIN) je rumen kvadratek ob pinu 13 na plošči.\n"
+                                       "  Sveti, ko je pin 13 v stanju HIGH." );
+        }
+        m_outPane->appendLine( "" );
+        return 0;
+    }
+
+    m_outPane->appendLine( "\n  PREVAJANJE NI USPELO." );
+    if( !details.isEmpty() ) m_outPane->appendLine( details );
+    if( !rest.isEmpty() )
+    {
+        // nerazčlenjen izpis (npr. manjkajoče jedro, napaka orodja): pokaži ga, a z namigom
+        if( rest.contains( "platform not installed" ) || rest.contains( "not found: platform" ) )
+            rest += "\n  Namig: jedro Arduino AVR ni nameščeno. V Arduino IDE odpri Tools > Board > Boards Manager\n"
+                    "  in namesti »Arduino AVR Boards«. Nato poskusi znova.\n";
+        m_outPane->appendLine( rest );
+    }
+    m_outPane->appendLine( "" );
+    return firstError ? firstError : -1;
+}
+
+// Namigi za najpogostejše napake začetnikov.
+QString InoDebugger::hintFor( QString msg )
+{
+    if( msg.contains( "was not declared in this scope" ) )
+        return "ime ni znano: črkovna napaka ali manjka deklaracija spremenljivke/funkcije.";
+    if( msg.contains( "expected ';'" ) )
+        return "manjka podpičje ; (pogosto na koncu prejšnje vrstice).";
+    if( msg.contains( "expected '}'" ) || msg.contains( "expected declaration before" ) )
+        return "zaklepaji { } se ne ujemajo.";
+    if( msg.contains( "expected ')'" ) )
+        return "manjka zaklepaj ) ali vejica v klicu.";
+    if( msg.contains( "does not name a type" ) )
+        return "neznan tip ali ukaz zunaj funkcije; preveri črkovanje ali manjkajoči #include.";
+    if( msg.contains( "no matching function" ) )
+        return "funkcija je klicana z napačnimi argumenti.";
+    if( msg.contains( "stray" ) )
+        return "nepričakovan znak v kodi (npr. »pametni« narekovaj ob kopiranju).";
+    if( msg.contains( "undefined reference to `setup'" ) || msg.contains( "undefined reference to `loop'" ) )
+        return "manjka funkcija void setup() ali void loop().";
+    return "";
 }
 
 bool InoDebugger::postProcess()

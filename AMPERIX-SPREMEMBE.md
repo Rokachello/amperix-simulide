@@ -21,6 +21,14 @@ Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
   `C:\Program Files\Arduino IDE`, `Program Files (x86)\Arduino` (Arduino 1.8). Ročno nastavljena pot
   ima prednost. Datoteke: `inodebugger.cpp`, `inodebugger.h`, `compiler.h`.
 
+- **Prevajanje Arduino brez težav z mapo:** Arduino zahteva, da se mapa skice imenuje enako kot
+  datoteka `.ino`. Če datoteka ni v taki mapi, jo program sam kopira v začasno mapo s pravim imenom
+  (številke vrstic ostanejo enake). Študentu ni treba ustvarjati map.
+- **Pregleden izpis prevajanja:** namesto surovega izpisa arduino-cli (z zastarelim opozorilom)
+  program izpiše »Prevedeno brez napak«, porabo pomnilnika ali pa napake z vrstico, vrstico kode in
+  namigom za najpogostejše napake. Napake in opozorila se še vedno označijo v urejevalniku.
+  Datoteki: `inodebugger.cpp`, `inodebugger.h`.
+
 Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
 
 # Changes from SimulIDE 1.1.0 (English)
