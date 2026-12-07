@@ -48,9 +48,25 @@ jobs:
       - name: Paket (Qt knjižnice, podatki, primeri)
         shell: pwsh
         run: |
-          $env:PATH = "$env:IQTA_TOOLS\mingw810_64\bin;$env:PATH"
+          $qt = $env:QT_ROOT_DIR
+          $env:PATH = "$qt\bin;$env:IQTA_TOOLS\mingw810_64\bin;$env:PATH"
+          $dst = (Resolve-Path "build_XX/executables/SimulIDE_1.1.0").Path
+          Get-ChildItem "$qt\plugins\platforms" | Select-Object -ExpandProperty Name
+          & "$qt\bin\windeployqt.exe" --qmake "$qt\bin\qmake.exe" --release --compiler-runtime --no-translations "$dst\simulide.exe"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "windeployqt ni uspel; knjižnice kopiram ročno"
+            foreach ($m in "Core","Gui","Widgets","Xml","Svg","Multimedia","Network","SerialPort") {
+              Copy-Item "$qt\bin\Qt5$m.dll" $dst
+            }
+            foreach ($d in "platforms","styles","imageformats","iconengines","audio","mediaservice") {
+              if (Test-Path "$qt\plugins\$d") { Copy-Item -Recurse -Force "$qt\plugins\$d" "$dst\" }
+            }
+            foreach ($r in "libgcc_s_seh-1.dll","libstdc++-6.dll","libwinpthread-1.dll") {
+              Copy-Item "$env:IQTA_TOOLS\mingw810_64\bin\$r" $dst
+            }
+            $global:LASTEXITCODE = 0
+          }
           $dst = "build_XX/executables/SimulIDE_1.1.0"
-          windeployqt --release --compiler-runtime --no-translations "$dst/simulide.exe"
           Copy-Item -Recurse -Force resources/data "$dst/"
           Copy-Item -Recurse -Force resources/examples "$dst/"
           Copy-Item COPYING, README.md, AMPERIX-SPREMEMBE.md "$dst/"
