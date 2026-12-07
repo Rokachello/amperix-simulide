@@ -29,6 +29,13 @@ Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
   namigom za najpogostejše napake. Napake in opozorila se še vedno označijo v urejevalniku.
   Datoteki: `inodebugger.cpp`, `inodebugger.h`.
 
+- **LDR:** privzeto prikazan z drsnikom (kot v Tinkercadu), osvetljenost v luksih se izpiše ob elementu.
+  Datoteka: `ldr.cpp`.
+- **Termistor NTC:** v knjižnici se imenuje »Thermistor NTC«, na simbolu je oznaka NTC. Temperatura se
+  nastavlja z drsnikom v območju -40...125 ºC (privzeto 25 ºC) in se izpiše ob elementu. Datoteka:
+  `thermistor.cpp`.
+- **Baterija:** dodani oznaki + (pri dolgi plošči) in - (pri kratki). Datoteka: `battery.cpp`.
+
 Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
 
 # Changes from SimulIDE 1.1.0 (English)

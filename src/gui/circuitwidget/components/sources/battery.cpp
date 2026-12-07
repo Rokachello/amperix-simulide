@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka polaritete + in -.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include "battery.h"
@@ -103,6 +104,13 @@ void Battery::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QWidge
     p->drawLine(-2,-3,-2, 3 );
     p->drawLine( 3,-8, 3, 8 );
     p->drawLine( 8,-3, 8, 3 );
+
+    // Amperix: oznaka polaritete (+ pri dolgi plošči, - pri kratki)
+    pen.setWidthF( 1 );
+    p->setPen( pen );
+    p->drawLine(-13,-10,-9,-10 );
+    p->drawLine(-11,-12,-11,-8 );
+    p->drawLine( 6,-10, 10,-10 );
 
     Component::paintSelected( p );
 }

@@ -1,10 +1,12 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: NTC termistor: območje -40...125 ºC, drsnik, prikaz temperature, oznaka NTC.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
 #include <QtMath>
+#include <QFont>
 
 #include "thermistor.h"
 #include "itemlibrary.h"
@@ -20,7 +22,7 @@ Component* Thermistor::construct( QString type, QString id )
 LibraryItem* Thermistor::libraryItem()
 {
     return new LibraryItem(
-        tr("Thermistor"),
+        tr("Thermistor NTC"),
         "Resistive Sensors",
         "thermistor.png",
         "Thermistor",
@@ -32,6 +34,14 @@ Thermistor::Thermistor( QString type, QString id )
 {
     m_bVal = 3455;
     m_r25  = 10000;
+
+    // Amperix: NTC termistor (upor pada z naraščajočo temperaturo), območje -40...125 ºC,
+    // privzeto drsnik in prikaz temperature ob elementu.
+    setMaxVal( 125 );
+    setMinVal( -40 );
+    setVal( 25 );
+    setSlider( true );
+    setShowProp( "Temp" );
 
     addPropGroup( { tr("Parameters"), {
 new IntProp<Thermistor>( "B"  , "B"  ,""  , this, &Thermistor::bVal, &Thermistor::setBval,0,"uint" ),
@@ -80,6 +90,12 @@ void Thermistor::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QWi
     
     p->drawLine(-8, 6,  6,-8 );
     p->drawLine( 6,-8, 10,-8 );
+
+    // Amperix: oznaka NTC na simbolu
+    QFont f = p->font();
+    f.setPixelSize( 7 );
+    p->setFont( f );
+    p->drawText( QRectF(-14,-15, 16, 9 ), Qt::AlignCenter, "NTC" );
 
     Component::paintSelected( p );
 }

@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: privzeto drsnik in prikaz osvetljenosti.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
@@ -47,6 +48,10 @@ new DoubProp<Ldr>( "Gamma", tr("Gamma"),"" , this, &Ldr::gamma, &Ldr::setGamma )
 new IntProp <Ldr>( "R1"   , tr("R1")   ,"Ω", this, &Ldr::r1,    &Ldr::setR1,0,"uint" )
     },0} );
     addPropGroup( { tr("Dial"), Dialed::dialProps(), 0} );
+
+    // Amperix: privzeto drsnik in prikaz osvetljenosti ob elementu
+    setSlider( true );
+    setShowProp( "Lux" );
 }
 Ldr::~Ldr(){}
 
