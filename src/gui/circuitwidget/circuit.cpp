@@ -2,7 +2,7 @@
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka amperix v glavi datoteke;
- *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju.
+ *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -498,6 +498,11 @@ QString Circuit::circuitToString()
     return circuit;
 }
 
+void Circuit::amperixSnapshot() // Amperix
+{
+    AmperixMeas::snapshot( &m_compList, circuitToString() );
+}
+
 bool Circuit::saveString( QString &fileName, QString doc )
 {
     QFile file( fileName );
@@ -528,7 +533,7 @@ bool Circuit::saveCircuit( QString filePath )
     // Amperix: pred </circuit> dodaj blok meritev (originalni SimulIDE ga preskoči).
     QString doc = circuitToString();
     int end = doc.lastIndexOf("</circuit>");
-    if( end >= 0 ) doc.insert( end, AmperixMeas::block( &m_compList ) );
+    if( end >= 0 ) doc.insert( end, AmperixMeas::block( &m_compList, doc ) );
 
     bool saved = saveString( filePath, doc );
     if( saved )

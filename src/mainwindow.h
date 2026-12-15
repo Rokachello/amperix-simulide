@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: slovenščina.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef MAINWINDOW_H
@@ -31,7 +32,8 @@ enum Langs {
     Portuguese,
     Pt_Brasil,
     Slovak,
-    Turkish
+    Turkish,
+    Slovenian   // Amperix
 };
 
 class MainWindow : public QMainWindow

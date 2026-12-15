@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: slovenščina v izbiri jezika. -->
 <ui version="4.0">
  <class>AppDialog</class>
  <widget class="QDialog" name="AppDialog">
@@ -202,12 +203,17 @@
              </item>
              <item>
               <property name="text">
-               <string>Slovenčina</string>
+               <string notr="true">Slovenčina (SK)</string>
               </property>
              </item>
              <item>
               <property name="text">
                <string notr="true">Türkçe</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string notr="true">Slovenščina</string>
               </property>
              </item>
             </widget>

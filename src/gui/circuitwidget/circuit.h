@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef CIRCUIT_H
@@ -144,6 +145,9 @@ class Circuit : public QGraphicsScene
         bool saveString( QString &fileName, QString doc );
         QString circuitHeader();
         QString circuitToString();
+    public:
+        void amperixSnapshot(); // Amperix: meritve ob ustavitvi simulacije
+    private:
 
         void updatePinName( QString* name );
 

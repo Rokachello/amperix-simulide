@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: privzeto slovenščina, prevodi Qt.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QApplication>
@@ -54,7 +55,8 @@ int main( int argc, char *argv[] )
 
     QSettings settings( QStandardPaths::standardLocations( QStandardPaths::DataLocation).first()+"/simulide.ini",  QSettings::IniFormat, 0l );
 
-    QString locale = QLocale::system().name();
+    // Amperix: privzeto slovenščina (jezik se izbere v Nastavitvah)
+    QString locale = "sl";
     if( settings.contains( "language" ) ) locale = settings.value( "language" ).toString();
 
     QString langF = langFile( locale );
@@ -68,6 +70,12 @@ int main( int argc, char *argv[] )
     QTranslator translator;
     translator.load( langF );
     app.installTranslator( &translator );
+
+    // Amperix: prevodi Qt (gumbi Da/Ne/Shrani, kontekstni meni urejevalnika ...)
+    QTranslator qtTranslator;
+    QString qtF = langF;
+    qtF.replace(":/simulide_", ":/qt_");
+    if( QFile::exists( qtF ) && qtTranslator.load( qtF ) ) app.installTranslator( &qtTranslator );
     app.setApplicationVersion( APP_VERSION );
 
     MainWindow window;

@@ -61,6 +61,10 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
 | `src/gui/circuitwidget/components/sources/battery.cpp` | baterija z + in − |
 | `src/gui/dialed.cpp`, `dialwidget.cpp` | vrtljivi gumb ali drsnik (lastnost »Slider«) |
 | `resources/data/arduino/*` | definicije plošč (Uno, Nano, Mega, Duemilanove); vgrajena LED pina 13 je že v podvezjih |
+| `src/gui/circuitwidget/amperixmeas.cpp` | blok meritev, posnetek ob ustavitvi (`Simulator::stopSim` → `Circuit::amperixSnapshot`) |
+| `src/gui/circuitwidget/components/outputs/leds/led.cpp` | simbol LED po IEC 60617, sij sorazmeren svetlosti (`Led::paint`) |
+| `resources/translations/simulide_sl.ts`, `amperix_sl_slovar.py` | slovenščina; po spremembi nizov v kodi: `lupdate` (ukaz v glavi skripte), nato skripta izpiše manjkajoče, dopolni `SL` |
+| `resources/translations/qt/qt_sl.ts` | Qt gradniki v slovenščini (+ `QPlatformTheme` za gumbe Da/Ne) |
 | `AMPERIX-SPREMEMBE.md` | seznam sprememb za GPL |
 
 ## Odprto (po prednosti)
@@ -68,6 +72,8 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
 1. **Meritve v `.sim1`: narejeno 2026-12-15** (`amperixmeas.cpp`, klic v `Circuit::saveCircuit`).
    Še preveriti na pravem laboratorijskem vezju (`osnovnoVezje.sim1`, uporabnik ga priskrbi) in na Windowsu.
    Serijski izpis se zapiše samo, če je bil serijski monitor plošče odprt.
+   Po ustavitvi simulacije se zapiše posnetek zadnjega zagona z `lastrun="true"` (razširitev formata,
+   2026-12-15). **Amperixov `sim1.py` jo mora še upoštevati** (zdaj izpiše »simulacija ni tekla«).
 2. **»Prilepi kodo in zaženi«:** ukaz v kontekstnem meniju plošče Arduino (prilepi kodo, samodejna
    mapa skice, prevedi, naloži). Že obstoječe: gumb »Naloži« sam najprej prevede.
 3. Tipka (Push) je narisana kot debela črta brez kontaktov; Fixed Voltage in Rail imata nestandardna
@@ -84,6 +90,9 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
   zagon simulacije in shranjevanje se v **kopijo** `main.cpp` (ne v repozitorij) doda `QTimer`, ki
   pokliče `CircuitWidget::self()->powerCircOn()` in `Circuit::self()->saveCircuit(pot)`. Nenaden
   `QApplication::quit()` nato sesuje izvirni `Pin::~Pin` ob uničenju scene (ni naša koda).
+  V seji ni `rsync`: kopiraj s `cp -a` in nato `touch` spremenjene datoteke, sicer `make` vzame stare
+  objekte. `.qm` za lokalno gradnjo: `lrelease` vseh `.ts` v `resources/qm`.
+- Privzeti jezik je slovenščina (`main.cpp`); drug jezik v Nastavitvah, velja po ponovnem zagonu.
 
 - Vse spremembe so preverjene le s prevodom in gradnjo; na pravem Windowsu je zadnje stanje preizkusil
   samo uporabnik na kratko (prevajanje blinka je delovalo po uporabi mape skice).

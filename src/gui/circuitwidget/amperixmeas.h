@@ -16,7 +16,13 @@ class Component;
 // SimulIDE 1.1 ob odprtju preskoči.
 namespace AmperixMeas
 {
-    QString block( QSet<Component*>* compList );
+    // Blok za shranjevanje. circuit: besedilo vezja (circuitToString), za primerjavo s posnetkom.
+    // Če simulacija teče: trenutne vrednosti. Če je ustavljena in se vezje od ustavitve električno
+    // ni spremenilo: vrednosti zadnjega zagona z atributom lastrun="true". Sicer ničle.
+    QString block( QSet<Component*>* compList, const QString& circuit );
+
+    // Posnetek meritev tik pred ustavitvijo simulacije (kliče Simulator::stopSim).
+    void snapshot( QSet<Component*>* compList, const QString& circuit );
 }
 
 #endif

@@ -6,6 +6,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QRegularExpression>
 #include <QList>
 #include <algorithm>
 #include <cmath>
@@ -83,22 +84,13 @@ bool isJoint( Component* comp )
     QString t = comp->itemType();
     return t == "Node" || t == "Tunnel" || t == "Ground" || t == "Bus";
 }
-}
 
-QString AmperixMeas::block( QSet<Component*>* compList )
+// Vrstice meritev (brez glave). running=true: beri trenutne vrednosti iz simulacije.
+QString lines( QSet<Component*>* compList, bool running )
 {
-    Simulator* sim = Simulator::self();
-    bool running = sim->isRunning(); // tudi med premorom
-
     QList<Component*> comps = compList->values();
     std::sort( comps.begin(), comps.end(), []( Component* a, Component* b )
                                           { return a->getUid() < b->getUid(); } );
-
-    QString simtime = num( (double)sim->circTime()*1e-12 )+" s";
-    QString out = "<amperix format=\"" AMPERIX_MEAS_FORMAT "\" saved=\""
-                + QDateTime::currentDateTime().toString("yyyy-MM-ddTHH:mm:ss")
-                + "\" simulating=\""+QString( running ? "true" : "false" )
-                + "\" simtime=\""+esc( simtime )+"\">\n";
 
     QString meters, leds, nodes, serial;
     QHash<eNode*, QString> nodePin;   // eno vozlišče, en pin
@@ -164,7 +156,58 @@ QString AmperixMeas::block( QSet<Component*>* compList )
     for( eNode* enode : nodeOrder )
         nodes += "<node pin=\""+esc( nodePin[enode] )+"\" volt=\""+num( enode->getVolt() )+"\" />\n";
 
-    out += meters + leds + nodes + serial;
-    out += "</amperix>\n";
-    return out;
+    return meters + leds + nodes + serial;
+}
+
+// Posnetek ob ustavitvi simulacije (gl. AmperixMeas::snapshot).
+bool    s_snap = false;
+QString s_snapLines, s_snapTime, s_snapPrint;
+
+// Električni odtis vezja: brez glave in brez atributov, ki opisujejo samo postavitev.
+QString fingerprint( const QString& circuit )
+{
+    static const QRegularExpression layout(
+        " (Pos|rotation|hflip|vflip|label|idLabPos|labelrot|valLabPos|valLabRot|pointList|"
+        "boardPos|circPos|boardRot|circRot|Show_id|Show_Val|ShowProp)=\"[^\"]*\"" );
+    QString c = circuit;
+    int start = c.indexOf('\n');
+    if( start > 0 ) c = c.mid( start );     // glava <circuit …> ima nastavitve, ne vezja
+    c.remove( layout );
+    return c;
+}
+
+QString simTimeStr()
+{
+    return num( (double)Simulator::self()->circTime()*1e-12 )+" s";
+}
+
+QString header( bool running, bool lastRun, const QString& simtime )
+{
+    return "<amperix format=\"" AMPERIX_MEAS_FORMAT "\" saved=\""
+          + QDateTime::currentDateTime().toString("yyyy-MM-ddTHH:mm:ss")
+          + "\" simulating=\""+QString( running ? "true" : "false" )
+          + ( lastRun ? "\" lastrun=\"true" : "" )
+          + "\" simtime=\""+esc( simtime )+"\">\n";
+}
+}
+
+void AmperixMeas::snapshot( QSet<Component*>* compList, const QString& circuit )
+{
+    s_snapLines = lines( compList, true );
+    s_snapTime  = simTimeStr();
+    s_snapPrint = fingerprint( circuit );
+    s_snap = true;
+}
+
+QString AmperixMeas::block( QSet<Component*>* compList, const QString& circuit )
+{
+    QString out;
+    if( Simulator::self()->isRunning() )   // tudi med premorom
+        out = header( true, false, simTimeStr() )+lines( compList, true );
+    else if( s_snap && fingerprint( circuit ) == s_snapPrint ) // ustavljeno, vezje nespremenjeno
+        out = header( false, true, s_snapTime )+s_snapLines;
+    else
+        out = header( false, false, simTimeStr() )+lines( compList, false );
+
+    return out+"</amperix>\n";
 }

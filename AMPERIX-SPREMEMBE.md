@@ -57,9 +57,32 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   `freqmeter.h`, `serialmon.h`, `usartmodule.cpp`, `usartmodule.h`, `mcu.cpp`, `mcu.h`
   (samo branje vrednosti, delovanje elementov je nespremenjeno).
 
+- **Meritve po ustavitvi simulacije:** tik pred ustavitvijo (preden simulator napetosti postavi na 0)
+  program shrani posnetek meritev in električni odtis vezja (vezje brez atributov postavitve: položaj,
+  zasuk, oznake, potek žic). Če študent simulacijo ustavi in vezje šele nato shrani, se zapišejo
+  meritve zadnjega zagona, glava bloka pa ima `simulating="false" lastrun="true"` in čas zadnjega
+  zagona. Če se je vezje po ustavitvi električno spremenilo (vrednost, element, žica), posnetek ne
+  velja in se zapiše kot prej (ničle). Premik elementov posnetka ne razveljavi. Atribut `lastrun`
+  je razširitev formata amperix-sim1-meas/1, ki jo stari razčlenjevalnik prezre.
+  Datoteke: `amperixmeas.cpp`, `amperixmeas.h`, `circuit.cpp`, `circuit.h`, `simulator.cpp`.
+- **Simbol LED po IEC 60617:** dioda (poln trikotnik, prečka) z dvema puščicama navzven, brez kroga.
+  Ugasnjena LED je standardni črn simbol; ko sveti, se trikotnik in puščici obarvata v barvi LED,
+  okoli pa je sij; oboje je sorazmerno svetlosti. Prevelik tok: rdeč obris; uničena LED: siva.
+  Nova ikona v knjižnici. Datoteke: `led.cpp`, `led.h`, `src/icons/components/led.png`.
+- **Slovenščina:** nov prevod vmesnika (`resources/translations/simulide_sl.ts`, 1098 nizov; slovar
+  in skripta za posodobitev: `amperix_sl_slovar.py`) in prevod gradnikov Qt (`qt/qt_sl.ts`, iz
+  prevodov Qt 5 (LGPL/GPL), z dodanimi standardnimi gumbi Da/Ne/Shrani/Prekliči). Slovenščina je
+  privzeti jezik; drug jezik se izbere v Nastavitve → Program → Jezik (velja po ponovnem zagonu,
+  program to sporoči). Slovaščina je v izbiri označena »Slovenčina (SK)«, da je ni mogoče zamenjati.
+  Izvirnik prevodov Qt sploh ni naložil; zdaj se naložijo za izbrani jezik.
+  Datoteke: `main.cpp`, `mainwindow.cpp`, `mainwindow.h`, `appdialog.cpp`, `appdialog.ui`,
+  `application.qrc`.
+
 # Changes from SimulIDE 1.1.0 (English)
 
 Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
 with a clear + sign; version marking (About dialog, `amperix="1"` in the file header, rev 2200);
 Windows build workflow. 2026-12-15: measurement block
-(meters, LEDs, node voltages, serial output) appended before `</circuit>` on save. Files stay compatible with the original SimulIDE 1.1.0.
+(meters, LEDs, node voltages, serial output) appended before `</circuit>` on save, including the
+last run if the simulation was stopped before saving; IEC 60617 LED symbol with brightness display;
+Slovenian translation (default language). Files stay compatible with the original SimulIDE 1.1.0.

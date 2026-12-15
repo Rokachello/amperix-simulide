@@ -1,3 +1,4 @@
+<!-- Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: prevoda sl. -->
 <RCC>
     <qresource prefix="/">
     
@@ -21,6 +22,7 @@
         <file alias="simulide_tr.qm">../resources/qm/simulide_tr.qm</file>
         <file alias="simulide_zh_CN.qm">../resources/qm/simulide_zh_CN.qm</file>
         <file alias="simulide_sk.qm">../resources/qm/simulide_sk.qm</file>
+        <file alias="simulide_sl.qm">../resources/qm/simulide_sl.qm</file>
     
         <file alias="qt_cz.qm">../resources/qm/qt_cz.qm</file>
         <file alias="qt_de.qm">../resources/qm/qt_de.qm</file>
@@ -35,6 +37,7 @@
         <file alias="qt_tr.qm">../resources/qm/qt_tr.qm</file>
         <file alias="qt_zh_CN.qm">../resources/qm/qt_zh_CN.qm</file>
         <file alias="qt_sk.qm">../resources/qm/qt_sk.qm</file>
+        <file alias="qt_sl.qm">../resources/qm/qt_sl.qm</file>
         
         <file alias="simulide.png">../resources/icons/simulide.png</file>
 
