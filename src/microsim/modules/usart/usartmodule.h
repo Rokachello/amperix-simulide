@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: besedilo serijskega monitorja za zapis v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef USARTMODULE_H
@@ -58,6 +59,8 @@ class UsartModule
 
         void openMonitor( QString id, int num=0, bool send=false );
         void monitorClosed();
+
+        QString monitorOutText(); // Amperix: izpis v serijskem monitorju (prazno, če ni odprt)
 
         uint8_t m_mode;
         uint8_t m_stopBits;

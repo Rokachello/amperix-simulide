@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: serijski izpis za zapis v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef MCU_H
@@ -88,6 +89,8 @@ class Mcu : public Chip, public Linker
         CpuBase* cpu() { return m_eMcu.cpu(); }
 
         void reset() { m_eMcu.hardReset( true ); }
+
+        QString serialOutText(); // Amperix: izpis vseh odprtih serijskih monitorjev
         void crash( bool c) { m_crashed = c; update(); }
 
         bool load( QString fileName );

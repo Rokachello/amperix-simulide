@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2021 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: besedilo izhoda za zapis v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef SERIALMON_H
@@ -27,6 +28,9 @@ class SerialMonitor : public QDialog, private Ui::SerialMonitor, public Updatabl
         void printOut( int value );
 
         void activateSend();
+
+        // Amperix: besedilo, ki ga je mikrokrmilnik poslal (okno Output)
+        QString outText() { return m_uartOutPanel.toPlainText(); }
 
     public slots:
         void on_text_returnPressed();

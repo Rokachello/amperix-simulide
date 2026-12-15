@@ -65,10 +65,9 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
 
 ## Odprto (po prednosti)
 
-1. **Zapis meritev v `.sim1` ob shranjevanju:** blok `<amperix format="amperix-sim1-meas/1" …>` pred
-   `</circuit>` (merilniki: Voltimeter, Amperimeter, Probe, FreqMeter; LED: sveti/tok; napetosti
-   vozlišč; zadnji serijski izpis). Naj ga izvirni SimulIDE preskoči. Dodaj opombo in zapis v
-   `AMPERIX-SPREMEMBE.md`. Za test bo uporabnik dal pravo laboratorijsko vezje (`osnovnoVezje.sim1`).
+1. **Meritve v `.sim1`: narejeno 2026-12-15** (`amperixmeas.cpp`, klic v `Circuit::saveCircuit`).
+   Še preveriti na pravem laboratorijskem vezju (`osnovnoVezje.sim1`, uporabnik ga priskrbi) in na Windowsu.
+   Serijski izpis se zapiše samo, če je bil serijski monitor plošče odprt.
 2. **»Prilepi kodo in zaženi«:** ukaz v kontekstnem meniju plošče Arduino (prilepi kodo, samodejna
    mapa skice, prevedi, naloži). Že obstoječe: gumb »Naloži« sam najprej prevede.
 3. Tipka (Push) je narisana kot debela črta brez kontaktov; Fixed Voltage in Rail imata nestandardna
@@ -78,6 +77,13 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
 5. Neobvezno: arduino-cli in jedro AVR v ZIP (približno 150 MB).
 
 ## Znano
+
+- **Preizkus v oblaku zares deluje:** SimulIDE se da zgraditi na Linuxu (`apt-get install -y qtbase5-dev
+  qttools5-dev-tools libqt5svg5-dev libqt5serialport5-dev qtmultimedia5-dev`, v `build_XX`: `qmake
+  SimulIDE_Build.pro && make -j4`, ~15 min) in zagnati s `QT_QPA_PLATFORM=offscreen`. Za samodejni
+  zagon simulacije in shranjevanje se v **kopijo** `main.cpp` (ne v repozitorij) doda `QTimer`, ki
+  pokliče `CircuitWidget::self()->powerCircOn()` in `Circuit::self()->saveCircuit(pot)`. Nenaden
+  `QApplication::quit()` nato sesuje izvirni `Pin::~Pin` ob uničenju scene (ni naša koda).
 
 - Vse spremembe so preverjene le s prevodom in gradnjo; na pravem Windowsu je zadnje stanje preizkusil
   samo uporabnik na kratko (prevajanje blinka je delovalo po uporabi mape skice).

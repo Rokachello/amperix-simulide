@@ -38,8 +38,28 @@ Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
 
 Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
 
+## 2026-12-15
+
+- **Meritve v shranjeni datoteki:** ob shranjevanju (Shrani, Shrani kot) program pred `</circuit>`
+  doda blok `<amperix format="amperix-sim1-meas/1" …>` z meritvami ob trenutku shranjevanja:
+  - `meter`: vsak voltmeter, ampermeter, sonda (Probe) in merilnik frekvence (vrednost v osnovni
+    enoti, decimalna pika);
+  - `led`: ali LED vidno sveti (svetlost vsaj 10 %, tj. tok vsaj 1 % največjega) in povprečni tok;
+  - `node`: napetost vsakega vozlišča z žico, podana z enim pinom komponente v vozlišču
+    (samo med simulacijo; masa samo enkrat);
+  - `serial`: zadnjih največ 500 znakov iz okna Output serijskega monitorja plošče (če je bil
+    monitor odprt).
+  Če simulacija ne teče, je `simulating="false"`, merilniki imajo vrednost 0, LED ne sveti, vozlišč ni.
+  Besedilo je ubežano (`&lt;`, `&quot;`, `&#10;` …), zato je vsak zapis v eni vrstici in se nobena
+  vrstica ne začne z `<item`: originalni SimulIDE 1.1 blok preskoči (ob shranjevanju z njim se izgubi).
+  Format je dogovorjen z Amperixom (`docs/simulide-format.md`). Varnostna kopija (backup) bloka nima.
+  Datoteke: nova `amperixmeas.cpp`, `amperixmeas.h`; spremenjene `circuit.cpp`, `meter.h`, `probe.h`,
+  `freqmeter.h`, `serialmon.h`, `usartmodule.cpp`, `usartmodule.h`, `mcu.cpp`, `mcu.h`
+  (samo branje vrednosti, delovanje elementov je nespremenjeno).
+
 # Changes from SimulIDE 1.1.0 (English)
 
 Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
 with a clear + sign; version marking (About dialog, `amperix="1"` in the file header, rev 2200);
-Windows build workflow. Files stay compatible with the original SimulIDE 1.1.0.
+Windows build workflow. 2026-12-15: measurement block
+(meters, LEDs, node voltages, serial output) appended before `</circuit>` on save. Files stay compatible with the original SimulIDE 1.1.0.

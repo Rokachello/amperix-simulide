@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2019 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: getter za zapis meritev v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef FREQMETER_H
@@ -24,6 +25,8 @@ class FreqMeter : public Component, public eElement
         virtual void stamp() override;
         virtual void updateStep() override;
         virtual void voltChanged() override;
+
+        double freq() { return m_freq; } // Amperix: prikazana frekvenca
 
         double filter() { return m_filter; }
         void setFilter( double f ) { m_filter = f; }
