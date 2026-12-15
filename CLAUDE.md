@@ -1,0 +1,84 @@
+# SimulIDE za Amperix (odcep SimulIDE 1.1.0)
+
+Ta repozitorij je **spremenjena različica SimulIDE 1.1.0** za učno platformo Amperix (doktorska
+raziskava). Študenti program prenesejo z GitHuba (samo Windows). Ostali deli Amperixa so v
+repozitoriju `Rokachello/amperix` in se jih v tem pogovoru ne dotikaj.
+
+Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so slovenska.
+
+## Cilj odcepa
+
+1. Shranjena datoteka `.sim1` naj vsebuje **celotno vezje, vrednosti elementov in izvedene meritve**,
+   da jo tutor v Amperixu lahko prebere. Vezje in vrednosti že shrani izvirni SimulIDE; meritve
+   (voltmeter, LED, vozlišča, serijski izpis) so **še neimplementirane** (glej Odprto).
+2. Poenostavitve za študente: Arduino brez nastavljanja poti, prevajanje brez težav z mapo,
+   razumljiv izpis, drsniki pri senzorjih, standardni simboli.
+3. Kasneje morda spremenjeni ali novi elementi.
+
+## Pravila (obvezno)
+
+- **Licenca GPLv3** (`COPYING`). Vsaka spremenjena datoteka ima v glavi opombo
+  »Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), datum: kaj.«.
+  Vsako spremembo opiši tudi v `AMPERIX-SPREMEMBE.md` (z datumom in imeni datotek). Izvirna koda je v
+  prvem commitu (eeTools/SimulIDE-dev, 5b19d5e1); ne prepisuj zgodovine.
+- **Datoteke morajo ostati združljive z izvirnim SimulIDE 1.1.** Nove podatke dodajamo tako, da jih
+  izvirnik preskoči (npr. vrstice, ki se ne začnejo z `<item`). `REV_NO` je 2200: številke ne
+  zmanjšuj, sicer SimulIDE ob odprtju datoteko obravnava kot staro in premakne žice.
+- **Format meritev je dogovorjen z Amperixom** (bere ga `backend/app/modules/connectors/sim1.py`).
+  Opis: `docs/simulide-format.md` v repozitoriju `Rokachello/amperix`, razdelek »Blok meritev
+  (amperix-sim1-meas/1)«. Formata ne spreminjaj brez uporabnika; če ga je treba razširiti, to
+  povej, da se posodobi tudi razčlenjevalnik.
+- Glava shranjene datoteke ima atribut `amperix="1"` (`circuit.cpp`).
+- Ključev, gesel ali podatkov študentov ne vnašaj v repozitorij.
+
+## Gradnja
+
+- **Windows, GitHub Actions:** `.github/workflows/windows.yml` (Qt 5.15.2, MinGW 8.1, windeployqt).
+  Zažene se ob potisku na `main`, ročno (Actions → Windows → Run workflow) ali ob objavi izdaje
+  (`release: published`). Rezultat je ZIP `SimulIDE-1.1.0-Amperix-Windows-64bit` med artefakti.
+  Gradnja traja približno 5 minut: `gh run watch <id> -R Rokachello/amperix-simulide`, nato
+  `gh run download <id> -R Rokachello/amperix-simulide -D /tmp/...`. ZIP pošlji uporabniku s
+  `SendUserFile`.
+- **Seja ne more** potiskati oznak ali ustvarjati izdaj prek REST/GraphQL. Izdajo objavi uporabnik
+  ročno (Releases → Draft a new release → Publish), delovni tok nato priloži ZIP.
+- **Hitro preverjanje sintakse v oblaku** (Windows se tam ne da zagnati):
+  `apt-get install -y qtbase5-dev qttools5-dev-tools`, nato
+  `uic` za vse `*.ui` v `/tmp/uigen`, nato
+  `g++ -std=c++14 -fsyntax-only -fPIC -Wno-deprecated-declarations -I/tmp/uigen -I<qt dirs> $(find src -type d -printf '-I%p ') <datoteka>.cpp`.
+  To odkrije manjkajoče `#include` in napake v tipih; **dejanskega delovanja ne preveri**.
+  Uporabniku vedno povej, kaj je preizkušeno (prevod) in kaj ne (zagon v Windows).
+- V `SimulIDE.pro` je na Windows `BUILD_DATE` iz `AMPERIX_BUILD_DATE`, koraka `PRE/POST_TARGETDEPS`
+  pa sta samo za `!win32`.
+
+## Pomembne datoteke
+
+| Datoteka | Kaj |
+|---|---|
+| `src/gui/circuitwidget/circuit.cpp` | shranjevanje (`circuitToString`, glava z `amperix="1"`); sem pride blok meritev |
+| `src/gui/editorwidget/debuggers/inodebugger.cpp/.h` | Arduino: samodejna pot do IDE, kopiranje skice v mapo s pravim imenom, slovenski izpis in namigi (`report`, `hintFor`) |
+| `src/gui/circuitwidget/components/passive/reactive/elcapacitor.cpp` | elektrolitski kondenzator (EU simbol, +) |
+| `src/gui/circuitwidget/components/passive/resist_sensors/ldr.cpp`, `thermistor.cpp` | drsnik, prikaz vrednosti, NTC |
+| `src/gui/circuitwidget/components/sources/battery.cpp` | baterija z + in − |
+| `src/gui/dialed.cpp`, `dialwidget.cpp` | vrtljivi gumb ali drsnik (lastnost »Slider«) |
+| `resources/data/arduino/*` | definicije plošč (Uno, Nano, Mega, Duemilanove); vgrajena LED pina 13 je že v podvezjih |
+| `AMPERIX-SPREMEMBE.md` | seznam sprememb za GPL |
+
+## Odprto (po prednosti)
+
+1. **Zapis meritev v `.sim1` ob shranjevanju:** blok `<amperix format="amperix-sim1-meas/1" …>` pred
+   `</circuit>` (merilniki: Voltimeter, Amperimeter, Probe, FreqMeter; LED: sveti/tok; napetosti
+   vozlišč; zadnji serijski izpis). Naj ga izvirni SimulIDE preskoči. Dodaj opombo in zapis v
+   `AMPERIX-SPREMEMBE.md`. Za test bo uporabnik dal pravo laboratorijsko vezje (`osnovnoVezje.sim1`).
+2. **»Prilepi kodo in zaženi«:** ukaz v kontekstnem meniju plošče Arduino (prilepi kodo, samodejna
+   mapa skice, prevedi, naloži). Že obstoječe: gumb »Naloži« sam najprej prevede.
+3. Tipka (Push) je narisana kot debela črta brez kontaktov; Fixed Voltage in Rail imata nestandardna
+   simbola; potenciometer naj ima privzeto drsnik; opamp naj ima privzeto vklopljene napajalne
+   priključke (skripta uči nasičenje in napajanje). Uporabnik je te popravke zaenkrat odložil.
+4. Morebitni »L« ob vgrajeni LED na slikah plošč (zdaj je ugasnjena črna, zato jo je lahko spregledati).
+5. Neobvezno: arduino-cli in jedro AVR v ZIP (približno 150 MB).
+
+## Znano
+
+- Vse spremembe so preverjene le s prevodom in gradnjo; na pravem Windowsu je zadnje stanje preizkusil
+  samo uporabnik na kratko (prevajanje blinka je delovalo po uporabi mape skice).
+- Arduino za prevajanje potrebuje nameščen Arduino IDE z enkrat naloženim jedrom AVR.
