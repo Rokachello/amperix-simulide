@@ -2,7 +2,7 @@
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka polaritete + in -;
- *   2026-12-20: dvopolni napetostni vir (DC) po IEC 60617.
+ *   2026-12-20: dvopolni napetostni vir (DC), krog z + in −.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include "battery.h"
@@ -13,6 +13,8 @@
 
 #include "doubleprop.h"
 #include "boolprop.h"
+
+#include <QtMath>
 
 #define tr(str) simulideTr("Battery",str)
 
@@ -83,7 +85,9 @@ void Battery::setDcSource( bool dc ) // Amperix
 {
     m_dcSource = dc;
     if( dc ){
-        m_area = QRect(-14,-14, 28, 28 );
+        m_area = QRect(-12,-12, 24, 24 );
+        m_pin[0]->setLength( 6 );
+        m_pin[1]->setLength( 6 );
         setLabelPos(-16,-26, 0 );
         setValLabelPos(-14, 12, 0 );
         if( showProp().isEmpty() ) setShowProp("Voltage"); // napetost vidna ob simbolu
@@ -134,20 +138,23 @@ void Battery::paint( QPainter* p, const QStyleOptionGraphicsItem* option, QWidge
 {
     Component::paint( p, option, widget );
 
-    if( m_dcSource ) // Amperix: IEC 60617, idealni napetostni vir: krog s črto v smeri vodnika
+    if( m_dcSource ) // Amperix: krog z + in − v notranjosti (simbol iz učbenikov)
     {
         QPen pen = p->pen();
         pen.setWidthF( 1.5 );
         p->setPen( pen );
         p->setBrush( Qt::NoBrush );
-        p->drawEllipse( QPointF( 0, 0 ), 8, 8 );
-        p->drawLine(-8, 0, 8, 0 );
+        p->drawEllipse( QPointF( 0, 0 ), 10, 10 );
 
-        pen.setWidthF( 1.2 );              // + pri lPin (pozitivni pol), - pri rPin
+        pen.setWidthF( 1.4 );
         p->setPen( pen );
-        p->drawLine(-14,-7,-10,-7 );
-        p->drawLine(-12,-9,-12,-5 );
-        p->drawLine( 10,-7, 14,-7 );
+        p->drawLine( QPointF(-7.5, 0 ), QPointF(-2.5, 0 ) );   // + pri lPin (pozitivni pol)
+        p->drawLine( QPointF(-5, -2.5 ), QPointF(-5, 2.5 ) );
+
+        // − pri rPin: vedno vodoravno na zaslonu, tudi ko je element zasukan
+        double a = qDegreesToRadians( -rotation() );
+        QPointF d( 2.5*qCos( a ), 2.5*qSin( a ) );
+        p->drawLine( QPointF( 5, 0 )-d, QPointF( 5, 0 )+d );
 
         Component::paintSelected( p );
         return;

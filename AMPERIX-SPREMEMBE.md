@@ -80,8 +80,10 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
 
 ## 2026-12-20
 
-- **Dvopolni napetostni vir (DC):** nov element »Napetostni vir (DC)« na vrhu skupine Viri, s
-  simbolom idealnega napetostnega vira po IEC 60617 (krog s črto v smeri vodnika) ter oznakama + in −.
+- **Dvopolni napetostni vir (DC):** nov element »Napetostni vir (DC)« na vrhu skupine Viri. Simbol je
+  krog z oznakama + in − v notranjosti (kot v učbenikih; formalno simbol po ANSI/IEEE, IEC 60617 ima
+  krog s črto v smeri vodnika, izbran je zaradi jasne polaritete). Znak − je vedno vodoraven, tudi ko
+  je element zasukan.
   Napetost je vedno izpisana ob simbolu (privzeto 5 V), nastavi se v lastnostih. Električno je to
   baterija z notranjo upornostjo 0,001 Ω; v datoteko se zapiše kot `itemtype="Battery"` z dodatnim
   atributom `DcSource="true"`. Izvirni SimulIDE ga zato odpre kot baterijo (električno enako, le
@@ -101,6 +103,6 @@ with a clear + sign; version marking (About dialog, `amperix="1"` in the file he
 Windows build workflow. 2026-12-15: measurement block
 (meters, LEDs, node voltages, serial output) appended before `</circuit>` on save, including the
 last run if the simulation was stopped before saving; IEC 60617 LED symbol with brightness display;
-Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (IEC symbol;
+Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (circle with + and −;
 stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
 relative to the source's negative terminal. Files stay compatible with the original SimulIDE 1.1.0.
