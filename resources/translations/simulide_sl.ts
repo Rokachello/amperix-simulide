@@ -358,6 +358,10 @@ p, li { white-space: pre-wrap; }
         <source>Resistance</source>
         <translation>Upornost</translation>
     </message>
+    <message>
+        <source>Voltage Source (DC)</source>
+        <translation>Napetostni vir (DC)</translation>
+    </message>
 </context>
 <context>
     <name>BcdTo7S</name>
@@ -1846,7 +1850,7 @@ Dokument je spremenjen.
     <name>FixedVolt</name>
     <message>
         <source>Fixed Voltage</source>
-        <translation>Stalna napetost</translation>
+        <translation>Stalna napetost (proti masi)</translation>
     </message>
     <message>
         <source>Main</source>
@@ -3656,7 +3660,7 @@ p, li { white-space: pre-wrap; }
     <name>Rail</name>
     <message>
         <source>Rail</source>
-        <translation>Napajalna linija</translation>
+        <translation>Napajalna linija (proti masi)</translation>
     </message>
     <message>
         <source>Main</source>
@@ -4699,7 +4703,7 @@ Ohišje je spremenjeno.
     <name>VoltSource</name>
     <message>
         <source>Voltage Source</source>
-        <translation>Napetostni vir</translation>
+        <translation>Nastavljiva napetost (proti masi)</translation>
     </message>
     <message>
         <source>Main</source>

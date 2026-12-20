@@ -2,6 +2,7 @@
  *   Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15          *
  *   Nova datoteka v spremenjeni različici SimulIDE 1.1.0, GNU GPL v3.     *
  *   Zapis meritev v .sim1: blok amperix-sim1-meas/1.                      *
+ *   2026-12-20: napetosti vozlišč v vezju brez mase glede na minus vira.   *
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDateTime>
@@ -153,8 +154,28 @@ QString lines( QSet<Component*>* compList, bool running )
             nodeOrder.append( enode );
         }
     }
+    // Vezje brez mase (npr. vir, upor in LED v zanki): simulator postavi napetosti poljubno,
+    // smiselne so le razlike. Takrat jih zapišemo glede na negativni pol prvega vira (baterije),
+    // kot bi jih izmeril študent. Vsi elementi morajo biti »plavajoči«, sicer je masa že določena.
+    static const QSet<QString> floating = {
+        "Battery", "Resistor", "Potentiometer", "VarResistor", "Capacitor", "elCapacitor",
+        "Inductor", "LDR", "Thermistor", "Diode", "Zener", "Led", "Lamp", "Push", "Switch",
+        "Voltimeter", "Amperimeter", "Probe", "Node", "Tunnel" };
+    double ref = 0;
+    if( running )
+    {
+        bool grounded = false;
+        Component* src = nullptr;
+        for( Component* comp : comps )
+        {
+            if( !floating.contains( comp->itemType() ) ) { grounded = true; break; }
+            if( !src && comp->itemType() == "Battery" ) src = comp;
+        }
+        if( !grounded && src && src->getPins().size() > 1 && src->getPins()[1]->getEnode() )
+            ref = src->getPins()[1]->getEnode()->getVolt();   // rPin = negativni pol
+    }
     for( eNode* enode : nodeOrder )
-        nodes += "<node pin=\""+esc( nodePin[enode] )+"\" volt=\""+num( enode->getVolt() )+"\" />\n";
+        nodes += "<node pin=\""+esc( nodePin[enode] )+"\" volt=\""+num( enode->getVolt()-ref )+"\" />\n";
 
     return meters + leds + nodes + serial;
 }

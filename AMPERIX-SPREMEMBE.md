@@ -78,6 +78,22 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   Datoteke: `main.cpp`, `mainwindow.cpp`, `mainwindow.h`, `appdialog.cpp`, `appdialog.ui`,
   `application.qrc`.
 
+## 2026-12-20
+
+- **Dvopolni napetostni vir (DC):** nov element »Napetostni vir (DC)« na vrhu skupine Viri, s
+  simbolom idealnega napetostnega vira po IEC 60617 (krog s črto v smeri vodnika) ter oznakama + in −.
+  Napetost je vedno izpisana ob simbolu (privzeto 5 V), nastavi se v lastnostih. Električno je to
+  baterija z notranjo upornostjo 0,001 Ω; v datoteko se zapiše kot `itemtype="Battery"` z dodatnim
+  atributom `DcSource="true"`. Izvirni SimulIDE ga zato odpre kot baterijo (električno enako, le
+  simbol je drug), Amperix pa ga že prepozna kot vir. Vezje z virom deluje tudi brez mase.
+  Enopolni »viri« so v slovenskem prevodu preimenovani, da je jasno, da merijo proti masi:
+  »Stalna napetost (proti masi)«, »Napajalna linija (proti masi)«, »Nastavljiva napetost (proti masi)«.
+  Datoteke: `battery.cpp`, `battery.h`, `itemlibrary.cpp`, `application.qrc`,
+  nova ikona `src/icons/components/dcsource.png`, prevod `simulide_sl.ts`, `amperix_sl_slovar.py`.
+- **Napetosti vozlišč v vezju brez mase:** če vezje nima mase niti elementa, ki je vezan nanjo
+  (enopolni vir, plošča, logika ...), so absolutne napetosti v simulatorju poljubne. Blok meritev jih
+  takrat zapiše glede na negativni pol prvega vira (baterije). Datoteka: `amperixmeas.cpp`.
+
 # Changes from SimulIDE 1.1.0 (English)
 
 Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
@@ -85,4 +101,6 @@ with a clear + sign; version marking (About dialog, `amperix="1"` in the file he
 Windows build workflow. 2026-12-15: measurement block
 (meters, LEDs, node voltages, serial output) appended before `</circuit>` on save, including the
 last run if the simulation was stopped before saving; IEC 60617 LED symbol with brightness display;
-Slovenian translation (default language). Files stay compatible with the original SimulIDE 1.1.0.
+Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (IEC symbol;
+stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
+relative to the source's negative terminal. Files stay compatible with the original SimulIDE 1.1.0.

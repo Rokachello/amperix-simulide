@@ -65,6 +65,7 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
 | `src/gui/circuitwidget/components/outputs/leds/led.cpp` | simbol LED po IEC 60617, sij sorazmeren svetlosti (`Led::paint`) |
 | `resources/translations/simulide_sl.ts`, `amperix_sl_slovar.py` | slovenščina; po spremembi nizov v kodi: `lupdate` (ukaz v glavi skripte), nato skripta izpiše manjkajoče, dopolni `SL` |
 | `resources/translations/qt/qt_sl.ts` | Qt gradniki v slovenščini (+ `QPlatformTheme` za gumbe Da/Ne) |
+| `src/gui/circuitwidget/components/sources/battery.cpp` | tudi dvopolni »Napetostni vir (DC)« (`DcSource`, `libraryItemDc`) |
 | `AMPERIX-SPREMEMBE.md` | seznam sprememb za GPL |
 
 ## Odprto (po prednosti)
@@ -74,6 +75,7 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
    Serijski izpis se zapiše samo, če je bil serijski monitor plošče odprt.
    Po ustavitvi simulacije se zapiše posnetek zadnjega zagona z `lastrun="true"` (razširitev formata,
    2026-12-15). **Amperixov `sim1.py` jo mora še upoštevati** (zdaj izpiše »simulacija ni tekla«).
+   `sim1.py` tudi obe vozlišči baterije označi »napajanje«, minus bi moral biti 0 V oz. minus vira.
 2. **»Prilepi kodo in zaženi«:** ukaz v kontekstnem meniju plošče Arduino (prilepi kodo, samodejna
    mapa skice, prevedi, naloži). Že obstoječe: gumb »Naloži« sam najprej prevede.
 3. Tipka (Push) je narisana kot debela črta brez kontaktov; Fixed Voltage in Rail imata nestandardna
