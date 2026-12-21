@@ -1,6 +1,7 @@
 ﻿/***************************************************************************
  *   Copyright (C) 2010 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: namig med risanjem žice.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QSplitter>
@@ -10,6 +11,7 @@
 #include <QDesktopServices>
 #include <QSettings>
 
+#include "amperixwarn.h"
 #include "circuitwidget.h"
 #include "mainwindow.h"
 #include "simulator.h"
@@ -65,9 +67,10 @@ CircuitWidget::CircuitWidget( QWidget *parent  )
     QFont font( MainWindow::self()->defaultFontName(), 10, QFont::Bold );
     double scale = MainWindow::self()->fontScale();
     font.setPixelSize( 14*scale );
+    m_msgText = ""; m_msgType = 0; // Amperix
     m_msgLabel = new QLabel( this );
     m_msgLabel->setFont( font );
-    m_msgLabel->setMaximumSize( 200*scale, 20*scale );
+    m_msgLabel->setMaximumSize( 280*scale, 20*scale ); // Amperix: prostor za namig
 
     createActions();
     updateRecentFileActions();
@@ -378,6 +381,7 @@ void CircuitWidget::powerCircOn()
 
 void CircuitWidget::powerCircOff()
 {
+    AmperixWarn::clear(); // Amperix
     if( Simulator::self()->isRunning() ) Simulator::self()->stopSim();
 
     powerCircAct->setIcon( QIcon(":/poweroff.png") );
@@ -467,6 +471,19 @@ void CircuitWidget::about()
     m_about->show();
 }
 
+// Amperix: kratek namig v vrstici stanja med risanjem žice; prazen namig povrne prejšnje stanje.
+void CircuitWidget::amperixHint( QString hint )
+{
+    if( hint.isEmpty() )
+    {
+        if( !m_msgText.isEmpty() ) setMsg( m_msgText, m_msgType );
+        return;
+    }
+    QString text = m_msgText; int type = m_msgType;
+    setMsg( hint, 3 );
+    m_msgText = text; m_msgType = type;     // stanje simulacije se ne izgubi
+}
+
 void CircuitWidget::setError( QString error )
 {
     setMsg( error, 2 );
@@ -475,6 +492,7 @@ void CircuitWidget::setError( QString error )
 
 void CircuitWidget::setMsg( QString msg, int type )
 {
+    m_msgText = msg; m_msgType = type; // Amperix
     if     ( type == 0 ) m_msgLabel->setStyleSheet("QLabel { background-color: lightgreen; color: black;  font-weight: bold;}");
     else if( type == 1 ) m_msgLabel->setStyleSheet("QLabel { background-color: orange;     color: white;  font-weight: bold;}");
     else if( type == 2 ) m_msgLabel->setStyleSheet("QLabel { background-color: red;        color: yellow; font-weight: bold;}");

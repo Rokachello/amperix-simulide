@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2010 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: namig med risanjem žice.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef CIRCUITWIDGET_H
@@ -33,6 +34,7 @@ class CircuitWidget : public QWidget
 
         void setError( QString error );
         void setMsg(QString msg , int type);
+        void amperixHint( QString hint ); // Amperix: namig med risanjem žice (prazno = povrni stanje)
 
         void powerCircOn();
         void powerCircOff();
@@ -78,6 +80,8 @@ class CircuitWidget : public QWidget
         QToolBar m_circToolBar;
 
         QLabel* m_msgLabel;
+        QString m_msgText;  // Amperix: zadnje stanje (za povrnitev po namigu)
+        int     m_msgType;
         InfoWidget* m_infoWidget;
 
         QSplitter* m_mainSplitter;

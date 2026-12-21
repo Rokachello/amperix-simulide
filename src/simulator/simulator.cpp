@@ -2,7 +2,7 @@
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi;
- *   2026-12-21: referenca 0 V v vezju brez mase.
+ *   2026-12-21: referenca 0 V v vezju brez mase; opozorila za pogoste napake (AmperixWarn).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <qtconcurrentrun.h>
@@ -12,6 +12,7 @@
 #include "simulator.h"
 #include "editorwindow.h"
 #include "circuit.h"
+#include "amperixwarn.h"
 #include "updatable.h"
 #include "outpaneltext.h"
 #include "mainwindow.h"
@@ -106,6 +107,7 @@ void Simulator::timerEvent( QTimerEvent* e )  //update at m_timerTick_ms rate (5
     }
 
     for( Updatable* el : m_updateList ) el->updateStep();
+    if( m_state == SIM_RUNNING ) AmperixWarn::tick(); // Amperix: opozorila za pogoste napake
     EditorWindow::self()->outPane()->updateStep(); // OutPanel in Editor can be created before this simulator.
 
     // Calculate Simulation Load

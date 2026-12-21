@@ -8,6 +8,21 @@
 # Skripta izpiše nize brez prevoda.
 
 SL = {
+    # --- opozorila in namigi (2026-12-21) ---
+    "Short circuit: + and − of %1 are connected together.": "Kratek stik: + in − vira %1 sta povezana neposredno.",
+    "LED %1 is destroyed (too much current). Put a resistor in series with the LED.": "LED %1 je uničena (prevelik tok). Zaporedno z LED vežite upor.",
+    "LED %1: current is too high. Put a resistor in series with the LED.": "LED %1: tok je prevelik. Zaporedno z LED vežite upor.",
+    "LED %1 is reversed: the anode (+) must face the plus of the source.": "LED %1 je obrnjena: anoda (+) mora biti na strani plusa vira.",
+    "Ammeter %1: current is very high. Connect an ammeter in series, not in parallel with the source.": "Ampermeter %1: tok je zelo velik. Ampermeter vežite zaporedno, ne vzporedno z virom.",
+    "%1: terminal not connected – %2": "%1: priključek ni povezan – %2",
+    "… and %1 more": "… in še %1",
+    "Anode (+)": "Anoda (+)",
+    "Cathode (−)": "Katoda (−)",
+    "Positive terminal (+)": "Pozitivni pol (+)",
+    "Negative terminal (−)": "Negativni pol (−)",
+    "Red probe (+)": "Rdeča sonda (+)",
+    "Black probe (−)": "Črna sonda (−)",
+    "Click a pin to finish · Esc cancels": "Klikni priključek za konec · Esc prekliče",
     # --- splošno, meniji, nastavitve ---
     "ADC": "A/D pretvornik",
     "Main": "Glavno",

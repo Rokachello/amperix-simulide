@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: lažje risanje žic (magnet, osvetlitev priključka, vleci-spusti, namig).
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef PIN_H
@@ -71,6 +72,7 @@ class Pin : public QGraphicsItem, public ePin, public Updatable
         Pin* connectPin( bool connect );
 
         QString getLabelText() { return m_labelText; }
+        QString amperixHint(); // Amperix: ime priključka za namig
         virtual void setLabelText( QString label, bool over=true );
         void setLabelPos();
         void setLabelColor( QColor color );

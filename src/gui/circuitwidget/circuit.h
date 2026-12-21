@@ -2,7 +2,8 @@
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi;
- *   2026-12-21: referenca 0 V brez mase, slika vezja ob shranjevanju (saveImage).
+ *   2026-12-21: referenca 0 V brez mase, slika vezja ob shranjevanju (saveImage);
+ *   lažje risanje žic (magnet, osvetlitev priključka, vleci-spusti).
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef CIRCUIT_H
@@ -149,11 +150,14 @@ class Circuit : public QGraphicsScene
     public:
         void amperixSnapshot(); // Amperix: meritve ob ustavitvi simulacije
         void amperixStampRef(); // Amperix: referenca 0 V v vezju brez mase
+        Pin* hoverPin() { return m_hoverPin; }    // Amperix: priključek pod miško (osvetljen)
         bool imgRender() { return m_imgRender; }  // Amperix: poteka izris slike (brez označb izbire)
         bool saveImage() { return m_saveImage; }
         void setSaveImage( bool save );           // Amperix: slika vezja ob shranjevanju
     private:
         void amperixSaveImage( const QString& circFile ); // Amperix
+        Pin* amperixPinAt( QPointF pos, bool press=false ); // najbližji prosti priključek
+        void setHoverPin( Pin* pin );
 
         void updatePinName( QString* name );
 
@@ -174,6 +178,10 @@ class Circuit : public QGraphicsScene
         bool m_loading;
         bool m_conStarted;
         bool m_hideGrid;
+        Pin* m_hoverPin;        // Amperix: žica
+        bool m_pressStarted;    // žica je bila začeta s pritiskom (vleci-spusti)
+        bool m_dragged;
+        QPointF m_pressPos;
         bool m_saveImage;   // Amperix
         bool m_imgRender;   // Amperix
         bool m_showScroll;

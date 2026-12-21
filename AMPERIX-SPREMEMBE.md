@@ -136,6 +136,22 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   ostaneta enaka. Datoteke: `circuit.cpp`, `circuit.h`, `circuitview.cpp`, `circuitview.h`,
   `component.cpp`, `connectorline.cpp`, `appdialog.cpp`, `appdialog.h`, `appdialog.ui`, prevod
   `simulide_sl.ts`, `amperix_sl_slovar.py`.
+- **Lažje risanje žic:** priključek pod miško (v polmeru približno 12 slikovnih pik zaslona, ne glede
+  na povečavo) se osvetli z zelenim krogom in pokaže ime v namigu (anoda (+), katoda (−), pozitivni
+  pol (+), negativni pol (−), rdeča/črna sonda). Isti priključek dobi klik, zato ni ugibanja pri
+  gostih priključkih; med risanjem se žica »prime« najbližjega priključka. Žico lahko narišeš tudi z
+  vlečenjem (pritisk na priključku, spust na drugem); klik-klik in ogibi ostanejo. Klik na žico blizu
+  priključka še vedno naredi razcepišče. Kazalec nad priključki in žicami je roka namesto križa. V
+  vrstici stanja je med risanjem namig »Klikni priključek za konec · Esc prekliče«. Žica se že prej
+  sama usmeri vodoravno/navpično (en ogib brez klikov). Datoteke: `circuit.cpp`, `circuit.h`,
+  `pin.cpp`, `pin.h`, `connector.cpp`, `circuitwidget.cpp`, `circuitwidget.h`, prevod.
+- **Opozorila za pogoste napake (slovensko):** med simulacijo (pregled ~2x na sekundo) se v okvirju
+  v zgornjem levem kotu vezja pokažejo opozorila: kratek stik vira (+ in − povezana), LED brez upora
+  (preobremenjena ali uničena), obrnjena LED (anoda na minusu, po ~1,5 s), nepovezan priključek
+  dvopolne komponente, ampermeter vezan vzporedno z virom (tok nad 5 A). Okvir ne ujame klikov in ni
+  del slike ob shranjevanju; ob ustavitvi simulacije se skrije. Nova datoteka `amperixwarn.cpp/.h`,
+  klici v `simulator.cpp`, `circuitwidget.cpp`, `circuitview.cpp`; prevod `simulide_sl.ts`,
+  `amperix_sl_slovar.py`.
 
 # Changes from SimulIDE 1.1.0 (English)
 
@@ -150,4 +166,4 @@ relative to the source's negative terminal. 2026-12-21: fixed a crash when a wir
 the simulation was running or paused (the stop snapshot no longer reads half-made wires); meter
 measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop); circuits without ground get a 0 V reference
 (negative terminal of the first source) in the live simulation too; a screenshot (PNG) of the window, fitted to
-show the whole circuit (zoomed up to 4x and cropped to it), is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Files stay compatible with the original SimulIDE 1.1.0.
+show the whole circuit (zoomed up to 4x and cropped to it), is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Easier wiring (pin highlight and name, magnet, drag-to-wire, hint) and Slovenian warnings for common mistakes (short circuit, LED without resistor or reversed, unconnected terminal, ammeter in parallel). Files stay compatible with the original SimulIDE 1.1.0.

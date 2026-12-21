@@ -82,6 +82,37 @@
     </message>
 </context>
 <context>
+    <name>AmperixWarn</name>
+    <message>
+        <source>… and %1 more</source>
+        <translation>… in še %1</translation>
+    </message>
+    <message>
+        <source>Short circuit: + and − of %1 are connected together.</source>
+        <translation>Kratek stik: + in − vira %1 sta povezana neposredno.</translation>
+    </message>
+    <message>
+        <source>LED %1 is destroyed (too much current). Put a resistor in series with the LED.</source>
+        <translation>LED %1 je uničena (prevelik tok). Zaporedno z LED vežite upor.</translation>
+    </message>
+    <message>
+        <source>LED %1: current is too high. Put a resistor in series with the LED.</source>
+        <translation>LED %1: tok je prevelik. Zaporedno z LED vežite upor.</translation>
+    </message>
+    <message>
+        <source>LED %1 is reversed: the anode (+) must face the plus of the source.</source>
+        <translation>LED %1 je obrnjena: anoda (+) mora biti na strani plusa vira.</translation>
+    </message>
+    <message>
+        <source>Ammeter %1: current is very high. Connect an ammeter in series, not in parallel with the source.</source>
+        <translation>Ampermeter %1: tok je zelo velik. Ampermeter vežite zaporedno, ne vzporedno z virom.</translation>
+    </message>
+    <message>
+        <source>%1: terminal not connected – %2</source>
+        <translation>%1: priključek ni povezan – %2</translation>
+    </message>
+</context>
+<context>
     <name>AndGate</name>
     <message>
         <source>And Gate</source>
@@ -562,6 +593,10 @@ p, li { white-space: pre-wrap; }
     <message>
         <source>Circuits (*.sim*);;All files (*.*)</source>
         <translation>Vezja (*.sim*);;Vse datoteke (*.*)</translation>
+    </message>
+    <message>
+        <source>Click a pin to finish · Esc cancels</source>
+        <translation>Klikni priključek za konec · Esc prekliče</translation>
     </message>
 </context>
 <context>
@@ -3306,6 +3341,33 @@ Dokument je spremenjen.
     <message>
         <source>Select directory</source>
         <translation>Izberi mapo</translation>
+    </message>
+</context>
+<context>
+    <name>Pin</name>
+    <message>
+        <source>Anode (+)</source>
+        <translation>Anoda (+)</translation>
+    </message>
+    <message>
+        <source>Cathode (−)</source>
+        <translation>Katoda (−)</translation>
+    </message>
+    <message>
+        <source>Positive terminal (+)</source>
+        <translation>Pozitivni pol (+)</translation>
+    </message>
+    <message>
+        <source>Negative terminal (−)</source>
+        <translation>Negativni pol (−)</translation>
+    </message>
+    <message>
+        <source>Red probe (+)</source>
+        <translation>Rdeča sonda (+)</translation>
+    </message>
+    <message>
+        <source>Black probe (−)</source>
+        <translation>Črna sonda (−)</translation>
     </message>
 </context>
 <context>

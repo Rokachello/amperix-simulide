@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: kazalec roka namesto križa.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
@@ -343,7 +344,7 @@ void Connector::closeCon( Pin* endpin )
 
     updateConRoute( m_endPin, m_endPin->scenePos() );
 
-    for( ConnectorLine* line : m_conLineList ) line->setCursor( Qt::CrossCursor );
+    for( ConnectorLine* line : m_conLineList ) line->setCursor( Qt::PointingHandCursor ); // Amperix
 }
 
 void Connector::splitCon( int index, Pin* pin0, Pin* pin2 )

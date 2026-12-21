@@ -5,7 +5,8 @@
  *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
  *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo);
  *   povezan izhod merilnika ostane viden po nalaganju;
- *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju (posnetek okna po prilagoditvi pogleda).
+ *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju (posnetek okna po prilagoditvi pogleda);
+ *   lažje risanje žic: magnet in osvetlitev priključka, vleci-spusti, namig (mouse*Event).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -34,6 +35,8 @@
 #include "amperixmeas.h"
 #include "meter.h"
 #include <QSaveFile>
+#include <QToolTip>
+#include "pin.h"
 #include "circuitview.h"
 #include <QFileInfo>
 #include <QImage>
@@ -77,6 +80,7 @@ Circuit::Circuit( qreal x, qreal y, qreal width, qreal height, CircuitView*  par
     m_backupPath = MainWindow::self()->getConfigPath("backup.sim1");
     m_hideGrid   = MainWindow::self()->settings()->value( "Circuit/hideGrid" ).toBool();
     m_imgRender  = false;                                                       // Amperix
+    m_hoverPin = NULL; m_pressStarted = false; m_dragged = false;
     m_saveImage  = MainWindow::self()->settings()->value( "Circuit/saveImage", true ).toBool();
     m_showScroll = MainWindow::self()->settings()->value( "Circuit/showScroll" ).toBool();
     m_filePath   = "";//qApp->applicationDirPath()+"/new.simu"; // AppImage tries to write in read olny filesystem
@@ -1022,6 +1026,7 @@ void Circuit::newconnector( Pin* startpin, bool save )
 
     m_newConnector = new Connector( type, id, startpin );
     m_connList.insert( m_newConnector );
+    CircuitWidget::self()->amperixHint( QCoreApplication::translate("Circuit","Click a pin to finish · Esc cancels") ); // Amperix
 
     QPoint p1 = startpin->scenePos().toPoint();
     QPoint p2 = startpin->scenePos().toPoint();
@@ -1031,6 +1036,9 @@ void Circuit::newconnector( Pin* startpin, bool save )
 void Circuit::closeconnector( Pin* endpin, bool save )
 {
     m_conStarted = false;
+    m_pressStarted = false;
+    setHoverPin( NULL );
+    CircuitWidget::self()->amperixHint( "" );   // Amperix
     m_newConnector->closeCon( endpin );
     if( save ) endUndoStep();
 }
@@ -1040,6 +1048,9 @@ void Circuit::deleteNewConnector()
     if( !m_conStarted ) return;
     removeConnector( m_newConnector );
     m_conStarted = false;
+    m_pressStarted = false;
+    setHoverPin( NULL );
+    CircuitWidget::self()->amperixHint( "" );   // Amperix
 
     cancelUndoStep();
 }
@@ -1086,12 +1097,85 @@ void Circuit::addNode( Node* node )
     file.close();
 }*/
 
+// Amperix: najbližji prosti priključek v polmeru ~12 slikovnih pik zaslona (ne glede na povečavo).
+// Isti priključek se osvetli pod miško in dobi klik, zato ni ugibanja pri gostih priključkih.
+Pin* Circuit::amperixPinAt( QPointF pos, bool press )
+{
+    qreal zoom = CircuitView::self() ? CircuitView::self()->transform().m11() : 1;
+    if( zoom <= 0 ) zoom = 1;
+    qreal radius = qBound( 3.0, 12.0/zoom, 24.0 );
+    if( press ) // klik na žico blizu priključka naj naredi razcepišče, ne priključka
+    {
+        QGraphicsItem* it = itemAt( pos, QTransform() );
+        if( it && it->type() == QGraphicsItem::UserType+2 ) radius = qMin( radius, 4.0/zoom );
+    }
+    Pin* best = NULL;
+    qreal bestD = radius*radius;
+    bool bus = m_conStarted && m_newConnector && m_newConnector->isBus();
+    for( Pin* pin : m_pinMap )
+    {
+        if( !pin || pin->unused() || pin->connector() || !pin->isVisible() ) continue;
+        Component* comp = pin->component();
+        if( !comp || comp->itemType() == "Node" ) continue;
+        if( m_conStarted && m_newConnector )
+        {
+            if( pin->isBus() != bus ) continue;
+            if( pin == m_newConnector->startPin() ) continue;
+        }
+        QPointF tip = pin->scenePos();
+        QPointF mid = pin->mapToScene( QPointF( pin->length()/2.0, 0 ) );
+        qreal dt = QLineF( tip, pos ).length();
+        qreal dm = QLineF( mid, pos ).length();
+        qreal d = qMin( dt, dm );
+        d *= d;
+        if( d < bestD ) { bestD = d; best = pin; }
+    }
+    return best;
+}
+
+void Circuit::setHoverPin( Pin* pin ) // Amperix: osvetli priključek in pokaže njegovo ime
+{
+    if( pin == m_hoverPin ) return;
+    Pin* old = m_hoverPin;
+    m_hoverPin = pin;
+    if( old ) old->update();
+    if( pin )
+    {
+        pin->update();
+        QString hint = pin->amperixHint();
+        if( !hint.isEmpty() && CircuitView::self() )
+            QToolTip::showText( QCursor::pos(), hint, CircuitView::self()->viewport() );
+        else QToolTip::hideText();
+    }
+    else QToolTip::hideText();
+}
+
 void Circuit::mousePressEvent( QGraphicsSceneMouseEvent* event )
 {
     if( event->button() == Qt::LeftButton )
     {
+        if( event->modifiers() == Qt::NoModifier ) // Amperix: klik zadene osvetljeni priključek
+        {
+            Pin* cand = amperixPinAt( event->scenePos(), true );
+            if( cand )
+            {
+                event->accept();
+                if( m_conStarted ) closeconnector( cand, true );
+                else
+                {
+                    newconnector( cand, true );
+                    m_pressStarted = true;
+                    m_dragged = false;
+                    m_pressPos = event->scenePos();
+                }
+                return;
+            }
+        }
+        bool wasStarted = m_conStarted;
         if( m_conStarted ) event->accept();
         QGraphicsScene::mousePressEvent( event );
+        if( !wasStarted && m_conStarted )                // žica začeta prek Pin::mousePressEvent
+        { m_pressStarted = true; m_dragged = false; m_pressPos = event->scenePos(); }
 
         if( !event->isAccepted() ) Linker::stopLinking(); // Click in empty place
     }
@@ -1108,7 +1192,18 @@ void Circuit::mouseReleaseEvent( QGraphicsSceneMouseEvent* event )
 {
     if( event->button() == Qt::LeftButton )
     {
-        if( m_conStarted )  m_newConnector->incActLine() ;
+        if( m_conStarted )
+        {
+            if( m_pressStarted && m_dragged ) // Amperix: vleci-spusti: spust na priključku konča žico
+            {
+                m_pressStarted = false;
+                Pin* cand = amperixPinAt( event->scenePos() );
+                if( cand ) { closeconnector( cand, true ); event->accept(); return; }
+            }
+            m_pressStarted = false;
+            m_newConnector->incActLine() ;
+        }
+        else m_pressStarted = false;
         QGraphicsScene::mouseReleaseEvent( event );
     }
     else if( event->button() == Qt::RightButton )
@@ -1122,8 +1217,14 @@ void Circuit::mouseMoveEvent( QGraphicsSceneMouseEvent* event )
     {
         event->accept();
         if( event->modifiers() & Qt::ShiftModifier) m_newConnector->m_freeLine = true;
-        m_newConnector->updateConRoute( 0l, event->scenePos() );
+        Pin* cand = amperixPinAt( event->scenePos() );     // Amperix: magnet na najbližji priključek
+        setHoverPin( cand );
+        if( m_pressStarted && !m_dragged
+         && ( event->scenePos()-m_pressPos ).manhattanLength() > 8 ) m_dragged = true;
+        m_newConnector->updateConRoute( 0l, cand ? cand->scenePos() : event->scenePos() );
     }
+    else if( event->buttons() == Qt::NoButton ) setHoverPin( amperixPinAt( event->scenePos() ) );
+    else                                        setHoverPin( NULL );
     QGraphicsScene::mouseMoveEvent( event );
 }
 

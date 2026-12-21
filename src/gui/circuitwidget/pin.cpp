@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: lažje risanje žic (osvetlitev priključka, ime pod miško, kazalec).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
@@ -22,7 +23,7 @@ Pin::Pin( int angle, const QPoint pos, QString id, int index, Component* parent,
    , ePin( id, index )
    , m_label( parent )
 {
-    m_area = QRect(-3, -3, 11, 6);
+    m_area = QRect(-6, -6, 14, 12); // Amperix: prostor za osvetlitev priključka
 
     m_component = parent;
     m_pinState = undef_state;
@@ -70,7 +71,7 @@ Pin::Pin( int angle, const QPoint pos, QString id, int index, Component* parent,
     setPos( pos );
     setRotation( 180-angle );
     Pin::setLength( length );
-    setCursor( Qt::CrossCursor );
+    setCursor( Qt::PointingHandCursor );
     setFlag( QGraphicsItem::ItemStacksBehindParent, true );
     setFlag( QGraphicsItem::ItemIsSelectable, false );
 
@@ -84,6 +85,22 @@ Pin::~Pin()
     Circuit::self()->remPin( m_id );
 }
 
+#define tr(str) simulideTr("Pin",str)
+
+// Amperix: ime priključka za namig pod miško (polariteta je vidna že pred klikom).
+QString Pin::amperixHint()
+{
+    QString type = m_component ? m_component->itemType() : "";
+    bool first = ( m_index == 0 );
+    if( type == "Led" || type == "Diode" || type == "Zener" )
+        return first ? tr("Anode (+)") : tr("Cathode (−)");
+    if( type == "Battery" || type == "elCapacitor" )
+        return first ? tr("Positive terminal (+)") : tr("Negative terminal (−)");
+    if( type == "Voltimeter" || type == "Amperimeter" )
+        return first ? tr("Red probe (+)") : tr("Black probe (−)");
+    return m_labelText;
+}
+
 void Pin::connectorRemoved()
 {
     setConnector( NULL );
@@ -95,7 +112,7 @@ void Pin::setUnused( bool unused )
 {
     m_unused = unused;
     if( unused ) setCursor( Qt::ArrowCursor );
-    else         setCursor( Qt::CrossCursor );
+    else         setCursor( Qt::PointingHandCursor );
     update();
 }
 
@@ -137,7 +154,7 @@ void  Pin::setConnector( Connector* connector )
         if( m_isBus ) my_connector->setIsBus( true );
     }else{
         m_conPin = NULL;
-        setCursor( Qt::CrossCursor );
+        setCursor( Qt::PointingHandCursor );
     }
 }
 
@@ -328,7 +345,7 @@ void Pin::setLength( int length )
     m_length = length;
     int aLength = 11;
     if( length == 1 ) aLength = 6;
-    m_area = QRect(-3, -3, aLength, 6);
+    m_area = QRect(-6, -6, aLength+3, 12); // Amperix: prostor za osvetlitev priključka
     setLabelPos();
 }
 
@@ -445,4 +462,12 @@ void Pin::paint( QPainter* painter, const QStyleOptionGraphicsItem* option, QWid
             if( m_pinState >= driven_low )
             painter->drawLine( 2,-2, 0, 0);// Draw upper half Output arrow
         }
-}   }
+    }
+    if( Circuit::self()->hoverPin() == this ) // Amperix: priključek, ki bo dobil klik
+    {
+        painter->setOpacity( 1 );
+        painter->setPen( QPen( QColor( 0, 150, 60 ), 1.6 ) );
+        painter->setBrush( QColor( 0, 200, 80, 80 ) );
+        painter->drawEllipse( QPointF( 0, 0 ), 5, 5 );
+    }
+}

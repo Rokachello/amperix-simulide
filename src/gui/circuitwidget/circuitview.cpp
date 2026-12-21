@@ -1,7 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2010 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: posnetek okna po prilagoditvi pogleda (slika ob shranjevanju).
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: posnetek okna po prilagoditvi pogleda (slika ob shranjevanju), opozorila niso v sliki.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QSvgGenerator>
@@ -19,6 +19,7 @@
 #include "utils.h"
 #include "e-diode.h"
 #include "linker.h"
+#include "amperixwarn.h"
 
 #define tr(str) QCoreApplication::translate("CircuitView",str)
 
@@ -265,7 +266,9 @@ QImage CircuitView::amperixFitGrab()
 
     QRect crop = mapFromScene( r ).boundingRect() & viewport()->rect();   // samo območje vezja
     if( crop.width() < 20 || crop.height() < 20 ) crop = viewport()->rect();
+    AmperixWarn::suspend( true );                          // opozorila niso del slike
     QImage img = viewport()->grab( crop ).toImage();
+    AmperixWarn::suspend( false );
     const int maxSide = 2000;                              // največ ~2000 px na daljši strani
     if( qMax( img.width(), img.height() ) > maxSide )
         img = img.scaled( maxSide, maxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation );
