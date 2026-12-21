@@ -104,6 +104,17 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   (risanje žice, nalaganje, brisanje, lepljenje) se posnetek zdaj zavrže; vezje se itak spreminja,
   zato meritve zadnjega zagona ne bi veljale. Datoteke: `circuit.cpp`, `amperixmeas.cpp`,
   `amperixmeas.h`.
+- **Izhod meritve pri ampermetru in voltmetru:** tretji priključek (`outnod`, napetostni vir proti masi,
+  ki ga v učbenikih ni) je privzeto skrit. V lastnostih elementa je nastavitev »Izhod meritve«, ki
+  ga pokaže. Če je v datoteki na izhod priključena žica, ostane viden (stari primeri delujejo
+  enako). Priključen izhod šteje kot referenca vezja pri zapisu napetosti vozlišč. Datoteke:
+  `meter.cpp`, `meter.h`, `circuit.cpp`, `amperixmeas.cpp`, prevod `simulide_sl.ts`,
+  `amperix_sl_slovar.py`.
+- **Dioda: privzeti model 1N4148:** nova dioda iz knjižnice ima model 1N4148 (SPICE: Is = 2,52 nA,
+  n = 1,752, Rs = 0,568 Ω), ki da pri 10–20 mA padec okoli 0,7 V (prej 0,59 V pri 15 mA, kar je
+  študente spraševalo). Datoteke zapišejo ime modela, zato stare diode (»Diode Default«) ostanejo
+  enake; izvirni SimulIDE model 1N4148 ne pozna, a ob nalaganju uporabi zapisane vrednosti
+  parametrov. Datoteke: `diode.cpp`, `resources/data/diodes.model`.
 
 # Changes from SimulIDE 1.1.0 (English)
 
@@ -115,4 +126,5 @@ last run if the simulation was stopped before saving; IEC 60617 LED symbol with 
 Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (circle with + and −;
 stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
 relative to the source's negative terminal. 2026-12-21: fixed a crash when a wire was completed while
-the simulation was running or paused (the stop snapshot no longer reads half-made wires). Files stay compatible with the original SimulIDE 1.1.0.
+the simulation was running or paused (the stop snapshot no longer reads half-made wires); meter
+measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop). Files stay compatible with the original SimulIDE 1.1.0.

@@ -3083,6 +3083,17 @@ Dokument je spremenjen.
     </message>
 </context>
 <context>
+    <name>Meter</name>
+    <message>
+        <source>Main</source>
+        <translation>Glavno</translation>
+    </message>
+    <message>
+        <source>Measurement output</source>
+        <translation>Izhod meritve</translation>
+    </message>
+</context>
+<context>
     <name>ModuleSubc</name>
     <message>
         <source>Main</source>

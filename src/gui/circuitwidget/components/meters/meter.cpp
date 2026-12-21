@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: izhod meritve (tretji pin) privzeto skrit, vklop v lastnostih.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QtMath>
@@ -14,6 +15,9 @@
 #include "utils.h"
 
 #include "boolprop.h"
+#include "connector.h"
+
+#define tr(str) simulideTr("Meter",str)
 
 Meter::Meter( QString type, QString id )
      : Component( type, id )
@@ -45,8 +49,31 @@ Meter::Meter( QString type, QString id )
     m_display.setVisible( true );
 
     Simulator::self()->addToUpdateList( this );
+
+    // Amperix: tretji pin (izhod meritve) študente zmede, ker ga ni v učbenikih, in priključena
+    // žica nanj doda vir proti masi. Privzeto je skrit; vklopi se v lastnostih elementa.
+    m_showOut = true;
+    setOutPin( false );
+
+    addPropGroup( { tr("Main"), {
+new BoolProp<Meter>("OutPin", tr("Measurement output"),"", this, &Meter::outPin, &Meter::setOutPin ),
+    }, 0} );
 }
 Meter::~Meter(){}
+
+bool Meter::outPinUsed() { return m_outPin && m_outPin->connector(); }
+
+void Meter::setOutPin( bool show ) // Amperix
+{
+    if( !show && outPinUsed() ) show = true; // povezanega izhoda ne skrijemo (žica bi visela)
+    if( show == m_showOut ) return;
+    m_showOut = show;
+    m_outPin->setEnabled( show );
+    m_outPin->setVisible( show );
+    update();
+}
+
+void Meter::showOutIfUsed() { if( outPinUsed() ) setOutPin( true ); }
 
 bool Meter::setPropStr( QString prop, QString val )
 {

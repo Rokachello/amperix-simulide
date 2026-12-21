@@ -3,6 +3,7 @@
  *   Nova datoteka v spremenjeni različici SimulIDE 1.1.0, GNU GPL v3.     *
  *   Zapis meritev v .sim1: blok amperix-sim1-meas/1.                      *
  *   2026-12-20: napetosti vozlišč v vezju brez mase glede na minus vira.   *
+ *   2026-12-21: povezan izhod merilnika pomeni, da vezje ima referenco.     *
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDateTime>
@@ -169,6 +170,8 @@ QString lines( QSet<Component*>* compList, bool running )
         for( Component* comp : comps )
         {
             if( !floating.contains( comp->itemType() ) ) { grounded = true; break; }
+            Meter* meter = dynamic_cast<Meter*>( comp );   // izhod meritve je vir proti masi
+            if( meter && meter->outPinUsed() )            { grounded = true; break; }
             if( !src && comp->itemType() == "Battery" ) src = comp;
         }
         if( !grounded && src && src->getPins().size() > 1 && src->getPins()[1]->getEnode() )

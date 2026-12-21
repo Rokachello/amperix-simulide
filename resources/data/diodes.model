@@ -2,6 +2,7 @@
 
 <itemlib>
     <itemset type="diode">
+        <item name="1N4148" satCurr_nA="2.52" resist="0.568" emCoef="1.752" brkDown="100" />
         <item name="1N5711 Schottky" satCurr_nA="315" resist="2.8" emCoef="2.03" brkDown="70" />
         <item name="1N34 germanium" satCurr_nA="0.2" resist="0.084" emCoef="2.19" brkDown="60" />
     </itemset>

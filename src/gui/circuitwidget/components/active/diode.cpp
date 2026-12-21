@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: nova dioda ima model 1N4148 (padec okoli 0,7 V pri 10-20 mA).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QPainter>
@@ -59,7 +60,9 @@ Diode::Diode( QString type, QString id, bool zener )
         setModel( "Zener Default" );
     }else{
         m_diodeType = "diode";
-        setModel( "Diode Default" );
+        // Amperix: privzeti model je 1N4148 (didaktično: ~0,7 V pri tipičnih tokovih). Datoteke
+        // zapišejo ime modela, zato stare (»Diode Default«) ostanejo enake.
+        setModel( "1N4148" );
     }
     Simulator::self()->addToUpdateList( this );
 

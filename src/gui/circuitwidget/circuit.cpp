@@ -3,7 +3,8 @@
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka amperix v glavi datoteke;
  *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
- *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo).
+ *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo);
+ *   povezan izhod merilnika ostane viden po nalaganju.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -30,6 +31,7 @@
 #include "shield.h"
 #include "linker.h"
 #include "amperixmeas.h"
+#include "meter.h"
 
 Circuit* Circuit::m_pSelf = NULL;
 
@@ -461,6 +463,10 @@ void Circuit::loadStrDoc( QString &doc )
     m_compList.unite( compList );
     m_nodeList.unite( nodeList );
     m_connList.unite( conList );
+
+    // Amperix: izhod merilnika je privzeto skrit; če je v datoteki nanj priključena žica, ga pokaži.
+    for( Component* comp : compList )
+        if( Meter* meter = dynamic_cast<Meter*>( comp ) ) meter->showOutIfUsed();
 
     // Take care about unconnected Joints
     if( !m_undo && !m_redo )  for( Node* joint : nodeList ) joint->checkRemove(); // Only removed if some missing connector
