@@ -11,6 +11,7 @@ SL = {
     # --- splošno, meniji, nastavitve ---
     "ADC": "A/D pretvornik",
     "Main": "Glavno",
+    "Save image when saving": "Shrani sliko ob shranjevanju",
     "Measurement output": "Izhod meritve",
     "Size": "Velikost",
     "Reference Voltage": "Referenčna napetost",

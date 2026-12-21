@@ -274,6 +274,10 @@ p, li { white-space: pre-wrap; }
         <source>The language will change when SimulIDE is restarted.</source>
         <translation>Jezik se bo spremenil ob ponovnem zagonu programa SimulIDE.</translation>
     </message>
+    <message>
+        <source>Save image when saving</source>
+        <translation>Shrani sliko ob shranjevanju</translation>
+    </message>
 </context>
 <context>
     <name>AudioOut</name>

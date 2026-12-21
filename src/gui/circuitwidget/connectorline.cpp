@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: slika vezja brez označb izbire.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
@@ -361,7 +362,7 @@ void ConnectorLine::paint( QPainter* p, const QStyleOptionGraphicsItem* option, 
     //p->setPen( pen );
 
     QColor color;
-    if( isSelected() ) color = QColor( Qt::darkGray );
+    if( isSelected() && !Circuit::self()->imgRender() ) color = QColor( Qt::darkGray ); // Amperix: slika brez izbire
     else if( m_isBus ) color =  Qt::darkGreen;
     else if( Circuit::self()->animate() )
     {

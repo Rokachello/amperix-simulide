@@ -1,7 +1,8 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi.
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi;
+ *   2026-12-21: referenca 0 V brez mase, slika vezja ob shranjevanju (saveImage).
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef CIRCUIT_H
@@ -148,7 +149,11 @@ class Circuit : public QGraphicsScene
     public:
         void amperixSnapshot(); // Amperix: meritve ob ustavitvi simulacije
         void amperixStampRef(); // Amperix: referenca 0 V v vezju brez mase
+        bool imgRender() { return m_imgRender; }  // Amperix: poteka izris slike (brez označb izbire)
+        bool saveImage() { return m_saveImage; }
+        void setSaveImage( bool save );           // Amperix: slika vezja ob shranjevanju
     private:
+        void amperixSaveImage( const QString& circFile ); // Amperix
 
         void updatePinName( QString* name );
 
@@ -169,6 +174,8 @@ class Circuit : public QGraphicsScene
         bool m_loading;
         bool m_conStarted;
         bool m_hideGrid;
+        bool m_saveImage;   // Amperix
+        bool m_imgRender;   // Amperix
         bool m_showScroll;
         bool m_compRemoved;
         bool m_animate;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: slovenščina v izbiri jezika. -->
+<!-- Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: slovenščina v izbiri jezika; 2026-12-21: nastavitev »Shrani sliko ob shranjevanju«. -->
 <ui version="4.0">
  <class>AppDialog</class>
  <widget class="QDialog" name="AppDialog">
@@ -431,6 +431,13 @@
           <widget class="QCheckBox" name="drawGrid">
            <property name="text">
             <string>Draw Grid</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="saveImage">
+           <property name="text">
+            <string>Save image when saving</string>
            </property>
           </widget>
          </item>

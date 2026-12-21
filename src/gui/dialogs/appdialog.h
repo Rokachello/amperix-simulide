@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2021 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: nastavitev »Shrani sliko ob shranjevanju«.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDialog>
@@ -35,6 +36,7 @@ class AppDialog : public QDialog, private Ui::AppDialog
 
         // Circuit Settings
         void on_drawGrid_toggled( bool draw );
+        void on_saveImage_toggled( bool save ); // Amperix
         void on_showScroll_toggled( bool show );
         void on_animate_toggled( bool ani );
         void on_fps_valueChanged( int fps );

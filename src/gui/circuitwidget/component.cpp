@@ -1,6 +1,7 @@
 ﻿/***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: slika vezja brez označb izbire (paintSelected).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
@@ -618,6 +619,7 @@ void Component::paintSelected( QPainter* p )
         if( m_opCount > 0.6 ) m_opCount = 0.0;
         p->setOpacity( m_opCount+opaci );
     }
+    if( Circuit::self()->imgRender() ) { p->setOpacity( 1 ); return; } // Amperix: slika brez označb izbire, povezav in glavne komponente
     if( isSelected() )
     {
         //pen.setColor( Qt::darkGray);

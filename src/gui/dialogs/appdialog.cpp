@@ -1,7 +1,8 @@
 /***************************************************************************
  *   Copyright (C) 2021 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: obvestilo ob menjavi jezika.
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: obvestilo ob menjavi jezika;
+ *   2026-12-21: nastavitev »Shrani sliko ob shranjevanju«.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
@@ -31,6 +32,7 @@ AppDialog::AppDialog( QWidget* parent )
 
     // Circuit Settings
     drawGrid->setChecked( Circuit::self()->drawGrid() );
+    saveImage->setChecked( Circuit::self()->saveImage() ); // Amperix
     showScroll->setChecked( Circuit::self()->showScroll() );
     animate->setChecked( Circuit::self()->animate() );
     fps->setValue( Simulator::self()->fps() );
@@ -137,6 +139,10 @@ void AppDialog::on_userPath_editingFinished()
 void AppDialog::on_drawGrid_toggled( bool draw )
 {
     Circuit::self()->setDrawGrid( draw );
+}
+void AppDialog::on_saveImage_toggled( bool save ) // Amperix
+{
+    Circuit::self()->setSaveImage( save );
 }
 void AppDialog::on_showScroll_toggled( bool show )
 {

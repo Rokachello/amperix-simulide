@@ -4,7 +4,8 @@
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka amperix v glavi datoteke;
  *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
  *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo);
- *   povezan izhod merilnika ostane viden po nalaganju.
+ *   povezan izhod merilnika ostane viden po nalaganju;
+ *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -32,6 +33,10 @@
 #include "linker.h"
 #include "amperixmeas.h"
 #include "meter.h"
+#include <QSaveFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QtMath>
 
 Circuit* Circuit::m_pSelf = NULL;
 
@@ -70,6 +75,8 @@ Circuit::Circuit( qreal x, qreal y, qreal width, qreal height, CircuitView*  par
 
     m_backupPath = MainWindow::self()->getConfigPath("backup.sim1");
     m_hideGrid   = MainWindow::self()->settings()->value( "Circuit/hideGrid" ).toBool();
+    m_imgRender  = false;                                                       // Amperix
+    m_saveImage  = MainWindow::self()->settings()->value( "Circuit/saveImage", true ).toBool();
     m_showScroll = MainWindow::self()->settings()->value( "Circuit/showScroll" ).toBool();
     m_filePath   = "";//qApp->applicationDirPath()+"/new.simu"; // AppImage tries to write in read olny filesystem
 
@@ -505,6 +512,49 @@ QString Circuit::circuitToString()
     return circuit;
 }
 
+// Amperix: slika celotnega vezja (PNG, bela podlaga, brez mreže in izbire) poleg datoteke .sim1.
+// Isti izris kot veja SVG v »Save Circuit as Image« (Circuit::render); pogleda ne spreminja.
+// Napaka (mapa samo za branje, poln disk) ne sme vplivati na shranjeno datoteko .sim1.
+void Circuit::amperixSaveImage( const QString& circFile )
+{
+    try{
+        QFileInfo info( circFile );
+        QString pngPath = info.absolutePath()+"/"+info.completeBaseName()+".png";
+
+        QRectF src = itemsBoundingRect();
+        if( src.isEmpty() ) return;
+        src.adjust( -16, -16, 16, 16 );                          // majhen rob
+
+        double scale = qMin( 2.0, 2000.0/qMax( src.width(), src.height() ) ); // daljša stran <= 2000 px
+        QSize size( qMax( 1, qCeil( src.width()*scale ) ), qMax( 1, qCeil( src.height()*scale ) ) );
+        QImage img( size, QImage::Format_RGB32 );
+        if( img.isNull() ) { qDebug() << "Warning: image not saved (out of memory)" << pngPath; return; }
+        img.fill( Qt::white );
+
+        m_imgRender = true;                                      // brez mreže, izbire in pomožnih oznak
+        {
+            QPainter painter( &img );
+            painter.setRenderHint( QPainter::Antialiasing, true );
+            painter.setRenderHint( QPainter::TextAntialiasing, true );
+            render( &painter, QRectF( QPointF( 0, 0 ), QSizeF( size ) ), src );
+        }
+        m_imgRender = false;
+
+        QSaveFile file( pngPath );                               // ob napaki ostane stara slika cela
+        if( !file.open( QIODevice::WriteOnly ) )
+        { qDebug() << "Warning: image not saved:" << pngPath << file.errorString(); return; }
+        if( !img.save( &file, "PNG" ) || !file.commit() )
+            qDebug() << "Warning: image not saved:" << pngPath << file.errorString();
+    }
+    catch( ... ) { m_imgRender = false; qDebug() << "Warning: image not saved (error)"; }
+}
+
+void Circuit::setSaveImage( bool save ) // Amperix
+{
+    m_saveImage = save;
+    MainWindow::self()->settings()->setValue( "Circuit/saveImage", save ? "true" : "false" );
+}
+
 void Circuit::amperixStampRef() // Amperix
 {
     AmperixMeas::stampReference( &m_compList );
@@ -561,6 +611,10 @@ bool Circuit::saveCircuit( QString filePath )
         qDebug() << "\nCircuit Saved: \n" << filePath;
         QFile file( m_backupPath );
         if( file.exists() ) QFile::remove( m_backupPath ); // Remove backup file
+
+        // Amperix: slika vezja poleg datoteke. saveCircuit kliče samo ukaz Shrani / Shrani kot
+        // (CircuitWidget::saveCirc); samodejno varnostno shranjevanje gre prek saveBackup().
+        if( m_saveImage ) amperixSaveImage( filePath );
     }
     else m_filePath = oldFilePath;
 
@@ -1236,6 +1290,7 @@ void Circuit::drawBackground( QPainter*  painter, const QRectF &rect )
     /*painter->setBrush(QColor( 255, 255, 255 ) );
     painter->drawRect( m_scenerect );
     return;*/
+    if( m_imgRender ) return;  // Amperix: slika vezja ima belo podlago brez mreže
 
     painter->setBrush( QColor( 240, 240, 210 ) );
     painter->drawRect( m_scenerect );
