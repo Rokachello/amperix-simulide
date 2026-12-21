@@ -124,9 +124,9 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   `circuit.h`, `simulator.cpp`.
 - **Slika vezja ob shranjevanju:** ob vsakem uspešnem ukazu Shrani in Shrani kot se poleg datoteke
   `.sim1` zapiše PNG z istim imenom (`osnovnoVezje.sim1` → `osnovnoVezje.png`); obstoječa slika se
-  tiho prepiše. Pred slikanjem se pogled prilagodi tako, da je vidno celotno vezje (z robom; majhno
-  vezje se ne poveča čez 100 %), nato se posname okno z vezjem, kot ga študent vidi na zaslonu
-  (brez drsnikov in brez označb izbire). Pogled ostane prilagojen (kot ukaz »prilagodi oknu«).
+  tiho prepiše. Pred slikanjem se pogled prilagodi tako, da je vidno celotno vezje (majhno vezje se
+  poveča do 4x, da je berljivo), nato se posname samo območje z vezjem in majhnim robom, kot ga
+  študent vidi na zaslonu (brez drsnikov in brez označb izbire; ne celo okno). Pogled ostane prilagojen (kot ukaz »prilagodi oknu«).
   Slika je omejena na 2000 px na daljši strani. Če okno ni vidno, se vezje izriše prek
   `Circuit::render` (kot veja SVG v »Save Circuit as Image«). Deluje med simulacijo in po njej. Slika
   se ne ustvari ob samodejnem varnostnem shranjevanju (`saveBackup`). Napaka pri sliki (mapa samo za
@@ -150,4 +150,4 @@ relative to the source's negative terminal. 2026-12-21: fixed a crash when a wir
 the simulation was running or paused (the stop snapshot no longer reads half-made wires); meter
 measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop); circuits without ground get a 0 V reference
 (negative terminal of the first source) in the live simulation too; a screenshot (PNG) of the window, fitted to
-show the whole circuit, is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Files stay compatible with the original SimulIDE 1.1.0.
+show the whole circuit (zoomed up to 4x and cropped to it), is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Files stay compatible with the original SimulIDE 1.1.0.

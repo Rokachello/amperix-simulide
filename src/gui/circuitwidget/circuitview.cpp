@@ -247,21 +247,25 @@ void CircuitView::contextMenuEvent( QContextMenuEvent* event )
         menu.exec( mapFromScene( eventPos ) );
 }   }
 
-// Amperix: ob shranjevanju prilagodi pogled tako, da je vidno celotno vezje (majhno vezje se ne
-// poveča čez 100 %), in posname okno z vezjem (brez drsnikov). Vrne prazno sliko, če okno ni vidno.
+// Amperix: ob shranjevanju prilagodi pogled tako, da je vidno celotno vezje (majhno vezje se poveča
+// do 4x, da je berljivo), in posname samo območje z vezjem in majhnim robom (ne celega okna).
+// Okno je posneto kot na zaslonu (brez drsnikov in označb izbire). Vrne prazno sliko, če okno ni vidno.
 QImage CircuitView::amperixFitGrab()
 {
     QRectF r = m_circuit->itemsBoundingRect();
     if( r.isEmpty() || !isVisible() || viewport()->width() < 50 || viewport()->height() < 50 )
         return QImage();
 
-    r.adjust( -24, -24, 24, 24 );
+    r.adjust( -12, -12, 12, 12 );                          // majhen rob
     fitInView( r, Qt::KeepAspectRatio );
-    if( transform().m11() > 1 ) resetMatrix();
+    const qreal maxZoom = 4;
+    if( transform().m11() > maxZoom ) { resetMatrix(); scale( maxZoom, maxZoom ); }
     centerOn( r.center() );
     m_scale = transform().m11();
 
-    QImage img = viewport()->grab().toImage();
+    QRect crop = mapFromScene( r ).boundingRect() & viewport()->rect();   // samo območje vezja
+    if( crop.width() < 20 || crop.height() < 20 ) crop = viewport()->rect();
+    QImage img = viewport()->grab( crop ).toImage();
     const int maxSide = 2000;                              // največ ~2000 px na daljši strani
     if( qMax( img.width(), img.height() ) > maxSide )
         img = img.scaled( maxSide, maxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation );
