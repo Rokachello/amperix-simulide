@@ -5,7 +5,7 @@
  *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
  *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo);
  *   povezan izhod merilnika ostane viden po nalaganju;
- *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju.
+ *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju (videz kot v SimulIDE).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -512,7 +512,8 @@ QString Circuit::circuitToString()
     return circuit;
 }
 
-// Amperix: slika celotnega vezja (PNG, bela podlaga, brez mreže in izbire) poleg datoteke .sim1.
+// Amperix: slika celotnega vezja (PNG, videz kot v SimulIDE: podlaga in mreža, brez označb izbire)
+// poleg datoteke .sim1.
 // Isti izris kot veja SVG v »Save Circuit as Image« (Circuit::render); pogleda ne spreminja.
 // Napaka (mapa samo za branje, poln disk) ne sme vplivati na shranjeno datoteko .sim1.
 void Circuit::amperixSaveImage( const QString& circFile )
@@ -531,7 +532,7 @@ void Circuit::amperixSaveImage( const QString& circFile )
         if( img.isNull() ) { qDebug() << "Warning: image not saved (out of memory)" << pngPath; return; }
         img.fill( Qt::white );
 
-        m_imgRender = true;                                      // brez mreže, izbire in pomožnih oznak
+        m_imgRender = true;                                      // brez označb izbire in pomožnih oznak
         {
             QPainter painter( &img );
             painter.setRenderHint( QPainter::Antialiasing, true );
@@ -1290,7 +1291,6 @@ void Circuit::drawBackground( QPainter*  painter, const QRectF &rect )
     /*painter->setBrush(QColor( 255, 255, 255 ) );
     painter->drawRect( m_scenerect );
     return;*/
-    if( m_imgRender ) return;  // Amperix: slika vezja ima belo podlago brez mreže
 
     painter->setBrush( QColor( 240, 240, 210 ) );
     painter->drawRect( m_scenerect );

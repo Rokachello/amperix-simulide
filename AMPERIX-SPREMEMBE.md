@@ -124,8 +124,8 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   `circuit.h`, `simulator.cpp`.
 - **Slika vezja ob shranjevanju:** ob vsakem uspešnem ukazu Shrani in Shrani kot se poleg datoteke
   `.sim1` zapiše PNG z istim imenom (`osnovnoVezje.sim1` → `osnovnoVezje.png`); obstoječa slika se
-  tiho prepiše. Slika zajame celotno vezje z majhnim robom (16 enot), bela podlaga, brez mreže, brez
-  označb izbire, povezanih komponent in glavne komponente; daljša stran največ 2000 px (običajno
+  tiho prepiše. Slika zajame celotno vezje z majhnim robom (16 enot) in ima videz kot v SimulIDE
+  (kremna podlaga z mrežo, če je mreža vklopljena v nastavitvah), brez označb izbire, povezanih komponent in glavne komponente; daljša stran največ 2000 px (običajno
   nekaj 10 KB). Izris je `Circuit::render` (kot veja SVG v »Save Circuit as Image«), pogled
   (povečava, drsniki) se ne spremeni, deluje med simulacijo in po njej. Slika se ne ustvari ob
   samodejnem varnostnem shranjevanju (`saveBackup`). Napaka pri sliki (mapa samo za branje, poln
