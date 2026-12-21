@@ -115,6 +115,13 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   študente spraševalo). Datoteke zapišejo ime modela, zato stare diode (»Diode Default«) ostanejo
   enake; izvirni SimulIDE model 1N4148 ne pozna, a ob nalaganju uporabi zapisane vrednosti
   parametrov. Datoteke: `diode.cpp`, `resources/data/diodes.model`.
+- **Referenca 0 V v vezju brez mase (tudi v živem prikazu):** če so v vezju samo plavajoči elementi
+  (baterija/vir DC, upori, kondenzatorji, tuljave, diode, LED, regulator, tipke, merilniki ...) in
+  ni mase, Arduina ali enopolnega vira, simulator poveže negativni pol prvega vira (po `CircId`) z
+  maso prek 1 mS. Sonde in napetosti vozlišč tako kažejo napetosti glede na minus vira in ne več
+  poljubnih, nihajočih vrednosti (prej npr. −2,7 → −1,9 V na + polu 9 V vira). Tok skozi povezavo je
+  ~0, ker je vezje zanka. Datoteke: `amperixmeas.cpp`, `amperixmeas.h`, `circuit.cpp`,
+  `circuit.h`, `simulator.cpp`.
 
 # Changes from SimulIDE 1.1.0 (English)
 
@@ -127,4 +134,5 @@ Slovenian translation (default language). 2026-12-20: two-terminal DC voltage so
 stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
 relative to the source's negative terminal. 2026-12-21: fixed a crash when a wire was completed while
 the simulation was running or paused (the stop snapshot no longer reads half-made wires); meter
-measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop). Files stay compatible with the original SimulIDE 1.1.0.
+measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop); circuits without ground get a 0 V reference
+(negative terminal of the first source) in the live simulation too. Files stay compatible with the original SimulIDE 1.1.0.

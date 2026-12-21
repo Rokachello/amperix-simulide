@@ -1,7 +1,8 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
- *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi.
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi;
+ *   2026-12-21: referenca 0 V v vezju brez mase.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <qtconcurrentrun.h>
@@ -303,6 +304,7 @@ void Simulator::startSim( bool paused )
         //qDebug() << "initializing  "<< enode->itemId();
     }
     for( eElement* el : m_elementList ) el->stamp();
+    Circuit::self()->amperixStampRef(); // Amperix: referenca 0 V v vezju brez mase
 
     m_matrix->createMatrix( m_eNodeList );
 

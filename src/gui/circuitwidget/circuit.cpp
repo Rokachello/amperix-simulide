@@ -505,6 +505,11 @@ QString Circuit::circuitToString()
     return circuit;
 }
 
+void Circuit::amperixStampRef() // Amperix
+{
+    AmperixMeas::stampReference( &m_compList );
+}
+
 void Circuit::amperixSnapshot() // Amperix
 {
     // Simulacijo ustavi tudi urejanje vezja: Connector::closeCon jo ustavi, preden nastavi končni

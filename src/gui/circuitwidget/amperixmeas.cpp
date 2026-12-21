@@ -3,7 +3,8 @@
  *   Nova datoteka v spremenjeni različici SimulIDE 1.1.0, GNU GPL v3.     *
  *   Zapis meritev v .sim1: blok amperix-sim1-meas/1.                      *
  *   2026-12-20: napetosti vozlišč v vezju brez mase glede na minus vira.   *
- *   2026-12-21: povezan izhod merilnika pomeni, da vezje ima referenco.     *
+ *   2026-12-21: povezan izhod merilnika pomeni, da vezje ima referenco;     *
+ *   vezje brez mase dobi referenco 0 V že v simulatorju (stampReference).   *
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDateTime>
@@ -87,6 +88,27 @@ bool isJoint( Component* comp )
     return t == "Node" || t == "Tunnel" || t == "Ground" || t == "Bus";
 }
 
+// Vezje brez mase (npr. vir, upor in LED v zanki): napetosti so v simulatorju poljubne, smiselne
+// so le razlike. Če so vsi elementi »plavajoči«, vrne prvo baterijo/vir (po uid), katere − (rPin)
+// je referenca 0 V; sicer nullptr (masa je že določena). comps mora biti urejen po uid.
+Component* floatingSource( const QList<Component*>& comps )
+{
+    static const QSet<QString> floating = {
+        "Battery", "Resistor", "Potentiometer", "VarResistor", "Capacitor", "elCapacitor",
+        "Inductor", "LDR", "Thermistor", "Diode", "Zener", "Led", "Lamp", "Push", "Switch",
+        "Voltimeter", "Amperimeter", "Probe", "Node", "Tunnel", "VoltReg" };
+    Component* src = nullptr;
+    for( Component* comp : comps )
+    {
+        if( !floating.contains( comp->itemType() ) ) return nullptr;
+        Meter* meter = dynamic_cast<Meter*>( comp );   // izhod meritve je vir proti masi
+        if( meter && meter->outPinUsed() )            return nullptr;
+        if( !src && comp->itemType() == "Battery" ) src = comp;
+    }
+    if( src && src->getPins().size() > 1 && src->getPins()[1]->getEnode() ) return src;
+    return nullptr;
+}
+
 // Vrstice meritev (brez glave). running=true: beri trenutne vrednosti iz simulacije.
 QString lines( QSet<Component*>* compList, bool running )
 {
@@ -155,28 +177,11 @@ QString lines( QSet<Component*>* compList, bool running )
             nodeOrder.append( enode );
         }
     }
-    // Vezje brez mase (npr. vir, upor in LED v zanki): simulator postavi napetosti poljubno,
-    // smiselne so le razlike. Takrat jih zapišemo glede na negativni pol prvega vira (baterije),
-    // kot bi jih izmeril študent. Vsi elementi morajo biti »plavajoči«, sicer je masa že določena.
-    static const QSet<QString> floating = {
-        "Battery", "Resistor", "Potentiometer", "VarResistor", "Capacitor", "elCapacitor",
-        "Inductor", "LDR", "Thermistor", "Diode", "Zener", "Led", "Lamp", "Push", "Switch",
-        "Voltimeter", "Amperimeter", "Probe", "Node", "Tunnel" };
+    // Ko simulator referenco že vzpostavi (stampReference), je ref ~0; ostane za varnost.
     double ref = 0;
     if( running )
-    {
-        bool grounded = false;
-        Component* src = nullptr;
-        for( Component* comp : comps )
-        {
-            if( !floating.contains( comp->itemType() ) ) { grounded = true; break; }
-            Meter* meter = dynamic_cast<Meter*>( comp );   // izhod meritve je vir proti masi
-            if( meter && meter->outPinUsed() )            { grounded = true; break; }
-            if( !src && comp->itemType() == "Battery" ) src = comp;
-        }
-        if( !grounded && src && src->getPins().size() > 1 && src->getPins()[1]->getEnode() )
+        if( Component* src = floatingSource( comps ) )
             ref = src->getPins()[1]->getEnode()->getVolt();   // rPin = negativni pol
-    }
     for( eNode* enode : nodeOrder )
         nodes += "<node pin=\""+esc( nodePin[enode] )+"\" volt=\""+num( enode->getVolt()-ref )+"\" />\n";
 
@@ -241,4 +246,26 @@ QString AmperixMeas::block( QSet<Component*>* compList, const QString& circuit )
         out = header( false, false, simTimeStr() )+lines( compList, false );
 
     return out+"</amperix>\n";
+}
+
+// Referenca 0 V v vezju brez mase: − prvega vira poveže z maso prek majhne prevodnosti, tako da
+// sonde in napetosti vozlišč kažejo napetosti glede na minus vira (ne poljubnih, nihajočih vrednosti).
+// Kliče Simulator::startSim po stamp() vseh elementov.
+void AmperixMeas::stampReference( QSet<Component*>* compList )
+{
+    static eNode gnd( "" );                // brez id: ni na seznamu, številka 0 = masa
+    static ePin* refPin = new ePin( "amperix-ref", 0 );
+
+    refPin->setEnode( nullptr );
+    QList<Component*> comps = compList->values();
+    std::sort( comps.begin(), comps.end(), []( Component* a, Component* b )
+                                          { return a->getUid() < b->getUid(); } );
+    Component* src = floatingSource( comps );
+    if( !src ) return;
+
+    refPin->setEnode( src->getPins()[1]->getEnode() );
+    refPin->setEnodeComp( &gnd );
+    refPin->createCurrent();
+    refPin->stampAdmitance( 1e-3 );        // 1 mS: tok skozi njo je ~0, ker je vezje zanka
+    refPin->stampCurrent( 0 );
 }

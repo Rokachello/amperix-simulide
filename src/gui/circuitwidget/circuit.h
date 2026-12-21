@@ -147,6 +147,7 @@ class Circuit : public QGraphicsScene
         QString circuitToString();
     public:
         void amperixSnapshot(); // Amperix: meritve ob ustavitvi simulacije
+        void amperixStampRef(); // Amperix: referenca 0 V v vezju brez mase
     private:
 
         void updatePinName( QString* name );

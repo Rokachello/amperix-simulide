@@ -24,6 +24,9 @@ namespace AmperixMeas
     // Posnetek meritev tik pred ustavitvijo simulacije (kliče Simulator::stopSim).
     void snapshot( QSet<Component*>* compList, const QString& circuit );
 
+    // Vezje brez mase: − prvega vira je referenca 0 V (kliče Simulator::startSim).
+    void stampReference( QSet<Component*>* compList );
+
     // Zavrže posnetek (vezje se ravno spreminja, npr. študent zaključuje žico med simulacijo).
     void dropSnapshot();
 }
