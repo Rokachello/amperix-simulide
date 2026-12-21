@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2010 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: amperixFitGrab.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef CIRCUITVIEW_H
@@ -35,6 +36,8 @@ class CircuitView : public QGraphicsView
         void overrideCursor( const QCursor &cursor );
 
         qreal getScale() { return m_scale; }
+
+        QImage amperixFitGrab(); // Amperix: prilagodi pogled celotnemu vezju in posname okno
 
     public slots:
         void saveImage();

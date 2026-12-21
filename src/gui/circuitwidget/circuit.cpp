@@ -5,7 +5,7 @@
  *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
  *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo);
  *   povezan izhod merilnika ostane viden po nalaganju;
- *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju (videz kot v SimulIDE).
+ *   2026-12-21: slika vezja (.png) poleg datoteke ob vsakem shranjevanju (posnetek okna po prilagoditvi pogleda).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -34,6 +34,7 @@
 #include "amperixmeas.h"
 #include "meter.h"
 #include <QSaveFile>
+#include "circuitview.h"
 #include <QFileInfo>
 #include <QImage>
 #include <QtMath>
@@ -512,9 +513,9 @@ QString Circuit::circuitToString()
     return circuit;
 }
 
-// Amperix: slika celotnega vezja (PNG, videz kot v SimulIDE: podlaga in mreža, brez označb izbire)
-// poleg datoteke .sim1.
-// Isti izris kot veja SVG v »Save Circuit as Image« (Circuit::render); pogleda ne spreminja.
+// Amperix: slika vezja (PNG) poleg datoteke .sim1. Pogled se prilagodi celotnemu vezju in posname se
+// okno kot na zaslonu (brez označb izbire). Če okna ni mogoče posneti, se vezje izriše prek
+// Circuit::render (kot veja SVG v »Save Circuit as Image«; pogleda ne spreminja).
 // Napaka (mapa samo za branje, poln disk) ne sme vplivati na shranjeno datoteko .sim1.
 void Circuit::amperixSaveImage( const QString& circFile )
 {
@@ -522,24 +523,29 @@ void Circuit::amperixSaveImage( const QString& circFile )
         QFileInfo info( circFile );
         QString pngPath = info.absolutePath()+"/"+info.completeBaseName()+".png";
 
-        QRectF src = itemsBoundingRect();
-        if( src.isEmpty() ) return;
-        src.adjust( -16, -16, 16, 16 );                          // majhen rob
-
-        double scale = qMin( 2.0, 2000.0/qMax( src.width(), src.height() ) ); // daljša stran <= 2000 px
-        QSize size( qMax( 1, qCeil( src.width()*scale ) ), qMax( 1, qCeil( src.height()*scale ) ) );
-        QImage img( size, QImage::Format_RGB32 );
-        if( img.isNull() ) { qDebug() << "Warning: image not saved (out of memory)" << pngPath; return; }
-        img.fill( Qt::white );
-
+        QImage img;
         m_imgRender = true;                                      // brez označb izbire in pomožnih oznak
+        if( CircuitView::self() ) img = CircuitView::self()->amperixFitGrab();
+        if( img.isNull() )                                       // okno ni vidno: izris celotnega vezja
         {
-            QPainter painter( &img );
-            painter.setRenderHint( QPainter::Antialiasing, true );
-            painter.setRenderHint( QPainter::TextAntialiasing, true );
-            render( &painter, QRectF( QPointF( 0, 0 ), QSizeF( size ) ), src );
+            QRectF src = itemsBoundingRect();
+            if( src.isEmpty() ) { m_imgRender = false; return; }
+            src.adjust( -16, -16, 16, 16 );                      // majhen rob
+
+            double scale = qMin( 2.0, 2000.0/qMax( src.width(), src.height() ) ); // daljša stran <= 2000 px
+            QSize size( qMax( 1, qCeil( src.width()*scale ) ), qMax( 1, qCeil( src.height()*scale ) ) );
+            img = QImage( size, QImage::Format_RGB32 );
+            if( !img.isNull() )
+            {
+                img.fill( Qt::white );
+                QPainter painter( &img );
+                painter.setRenderHint( QPainter::Antialiasing, true );
+                painter.setRenderHint( QPainter::TextAntialiasing, true );
+                render( &painter, QRectF( QPointF( 0, 0 ), QSizeF( size ) ), src );
+            }
         }
         m_imgRender = false;
+        if( img.isNull() ) { qDebug() << "Warning: image not saved (no image)" << pngPath; return; }
 
         QSaveFile file( pngPath );                               // ob napaki ostane stara slika cela
         if( !file.open( QIODevice::WriteOnly ) )

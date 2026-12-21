@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2010 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-21: posnetek okna po prilagoditvi pogleda (slika ob shranjevanju).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QSvgGenerator>
@@ -245,6 +246,27 @@ void CircuitView::contextMenuEvent( QContextMenuEvent* event )
 
         menu.exec( mapFromScene( eventPos ) );
 }   }
+
+// Amperix: ob shranjevanju prilagodi pogled tako, da je vidno celotno vezje (majhno vezje se ne
+// poveča čez 100 %), in posname okno z vezjem (brez drsnikov). Vrne prazno sliko, če okno ni vidno.
+QImage CircuitView::amperixFitGrab()
+{
+    QRectF r = m_circuit->itemsBoundingRect();
+    if( r.isEmpty() || !isVisible() || viewport()->width() < 50 || viewport()->height() < 50 )
+        return QImage();
+
+    r.adjust( -24, -24, 24, 24 );
+    fitInView( r, Qt::KeepAspectRatio );
+    if( transform().m11() > 1 ) resetMatrix();
+    centerOn( r.center() );
+    m_scale = transform().m11();
+
+    QImage img = viewport()->grab().toImage();
+    const int maxSide = 2000;                              // največ ~2000 px na daljši strani
+    if( qMax( img.width(), img.height() ) > maxSide )
+        img = img.scaled( maxSide, maxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation );
+    return img;
+}
 
 void CircuitView::zoomToFit()
 {

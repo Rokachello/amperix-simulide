@@ -124,16 +124,18 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   `circuit.h`, `simulator.cpp`.
 - **Slika vezja ob shranjevanju:** ob vsakem uspešnem ukazu Shrani in Shrani kot se poleg datoteke
   `.sim1` zapiše PNG z istim imenom (`osnovnoVezje.sim1` → `osnovnoVezje.png`); obstoječa slika se
-  tiho prepiše. Slika zajame celotno vezje z majhnim robom (16 enot) in ima videz kot v SimulIDE
-  (kremna podlaga z mrežo, če je mreža vklopljena v nastavitvah), brez označb izbire, povezanih komponent in glavne komponente; daljša stran največ 2000 px (običajno
-  nekaj 10 KB). Izris je `Circuit::render` (kot veja SVG v »Save Circuit as Image«), pogled
-  (povečava, drsniki) se ne spremeni, deluje med simulacijo in po njej. Slika se ne ustvari ob
-  samodejnem varnostnem shranjevanju (`saveBackup`). Napaka pri sliki (mapa samo za branje, poln
-  disk) samo zapiše opozorilo; datoteka `.sim1` je že shranjena in se ne spremeni. Pisanje je prek
-  `QSaveFile`, zato napaka ne pusti polovične slike. Nastavitev »Shrani sliko ob shranjevanju«
-  (Nastavitve programa, privzeto vključena) to izklopi. Vsebina `.sim1` in `REV_NO` ostaneta enaka.
-  Datoteke: `circuit.cpp`, `circuit.h`, `component.cpp`, `connectorline.cpp`, `appdialog.cpp`,
-  `appdialog.h`, `appdialog.ui`, prevod `simulide_sl.ts`, `amperix_sl_slovar.py`.
+  tiho prepiše. Pred slikanjem se pogled prilagodi tako, da je vidno celotno vezje (z robom; majhno
+  vezje se ne poveča čez 100 %), nato se posname okno z vezjem, kot ga študent vidi na zaslonu
+  (brez drsnikov in brez označb izbire). Pogled ostane prilagojen (kot ukaz »prilagodi oknu«).
+  Slika je omejena na 2000 px na daljši strani. Če okno ni vidno, se vezje izriše prek
+  `Circuit::render` (kot veja SVG v »Save Circuit as Image«). Deluje med simulacijo in po njej. Slika
+  se ne ustvari ob samodejnem varnostnem shranjevanju (`saveBackup`). Napaka pri sliki (mapa samo za
+  branje, poln disk) samo zapiše opozorilo; datoteka `.sim1` je že shranjena in se ne spremeni.
+  Pisanje je prek `QSaveFile`, zato napaka ne pusti polovične slike. Nastavitev »Shrani sliko ob
+  shranjevanju« (Nastavitve programa, privzeto vključena) to izklopi. Vsebina `.sim1` in `REV_NO`
+  ostaneta enaka. Datoteke: `circuit.cpp`, `circuit.h`, `circuitview.cpp`, `circuitview.h`,
+  `component.cpp`, `connectorline.cpp`, `appdialog.cpp`, `appdialog.h`, `appdialog.ui`, prevod
+  `simulide_sl.ts`, `amperix_sl_slovar.py`.
 
 # Changes from SimulIDE 1.1.0 (English)
 
@@ -147,5 +149,5 @@ stored as a Battery with `DcSource="true"`); node voltages of circuits without g
 relative to the source's negative terminal. 2026-12-21: fixed a crash when a wire was completed while
 the simulation was running or paused (the stop snapshot no longer reads half-made wires); meter
 measurement output pin hidden by default (option in properties); new diodes use the 1N4148 model (~0.7 V drop); circuits without ground get a 0 V reference
-(negative terminal of the first source) in the live simulation too; a PNG picture of the circuit
-is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Files stay compatible with the original SimulIDE 1.1.0.
+(negative terminal of the first source) in the live simulation too; a screenshot (PNG) of the window, fitted to
+show the whole circuit, is written next to the .sim1 file on every Save / Save As (setting «Save image when saving»). Files stay compatible with the original SimulIDE 1.1.0.
