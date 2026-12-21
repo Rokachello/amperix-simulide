@@ -23,6 +23,9 @@ namespace AmperixMeas
 
     // Posnetek meritev tik pred ustavitvijo simulacije (kliče Simulator::stopSim).
     void snapshot( QSet<Component*>* compList, const QString& circuit );
+
+    // Zavrže posnetek (vezje se ravno spreminja, npr. študent zaključuje žico med simulacijo).
+    void dropSnapshot();
 }
 
 #endif

@@ -220,6 +220,13 @@ void AmperixMeas::snapshot( QSet<Component*>* compList, const QString& circuit )
     s_snap = true;
 }
 
+void AmperixMeas::dropSnapshot()
+{
+    s_snap = false;
+    s_snapLines.clear();
+    s_snapPrint.clear();
+}
+
 QString AmperixMeas::block( QSet<Component*>* compList, const QString& circuit )
 {
     QString out;

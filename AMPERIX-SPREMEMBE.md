@@ -96,6 +96,15 @@ Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb
   (enopolni vir, plošča, logika ...), so absolutne napetosti v simulatorju poljubne. Blok meritev jih
   takrat zapiše glede na negativni pol prvega vira (baterije). Datoteka: `amperixmeas.cpp`.
 
+## 2026-12-21
+
+- **Popravek sesutja pri risanju žice med simulacijo ali premorom:** ko je študent zaključil žico,
+  SimulIDE ustavi simulacijo, še preden žici nastavi končni priključek. Posnetek meritev ob ustavitvi
+  (2026-12-15) je takrat zapisal vezje z žico brez konca in program se je sesul. Med urejanjem vezja
+  (risanje žice, nalaganje, brisanje, lepljenje) se posnetek zdaj zavrže; vezje se itak spreminja,
+  zato meritve zadnjega zagona ne bi veljale. Datoteke: `circuit.cpp`, `amperixmeas.cpp`,
+  `amperixmeas.h`.
+
 # Changes from SimulIDE 1.1.0 (English)
 
 Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
@@ -105,4 +114,5 @@ Windows build workflow. 2026-12-15: measurement block
 last run if the simulation was stopped before saving; IEC 60617 LED symbol with brightness display;
 Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (circle with + and −;
 stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
-relative to the source's negative terminal. Files stay compatible with the original SimulIDE 1.1.0.
+relative to the source's negative terminal. 2026-12-21: fixed a crash when a wire was completed while
+the simulation was running or paused (the stop snapshot no longer reads half-made wires). Files stay compatible with the original SimulIDE 1.1.0.

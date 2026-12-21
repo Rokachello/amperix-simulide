@@ -2,7 +2,8 @@
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
  *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-07: oznaka amperix v glavi datoteke;
- *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi.
+ *   2026-12-15: blok meritev (amperix-sim1-meas/1) ob shranjevanju, posnetek ob ustavitvi;
+ *   2026-12-21: brez posnetka, ko se vezje ravno spreminja (sesutje pri risanju žice med simulacijo).
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QMessageBox>
@@ -500,7 +501,15 @@ QString Circuit::circuitToString()
 
 void Circuit::amperixSnapshot() // Amperix
 {
-    AmperixMeas::snapshot( &m_compList, circuitToString() );
+    // Simulacijo ustavi tudi urejanje vezja: Connector::closeCon jo ustavi, preden nastavi končni
+    // pin, zato bi circuitToString() prebral žico brez konca (NULL) in program bi se sesul.
+    // Vezje se takrat spreminja, zato posnetek zadnjega zagona ne bi veljal: zavrzi ga.
+    bool editing = m_conStarted || m_loading || m_deleting || m_pasting;
+    for( Connector* conn : m_connList )
+        if( !conn->startPin() || !conn->endPin() ) editing = true;
+
+    if( editing ) AmperixMeas::dropSnapshot();
+    else          AmperixMeas::snapshot( &m_compList, circuitToString() );
 }
 
 bool Circuit::saveString( QString &fileName, QString doc )

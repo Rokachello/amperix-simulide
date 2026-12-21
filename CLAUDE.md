@@ -74,8 +74,10 @@ Z uporabnikom govori slovensko, neformalno, kratko. Sporočila pri commitih so s
    Še preveriti na pravem laboratorijskem vezju (`osnovnoVezje.sim1`, uporabnik ga priskrbi) in na Windowsu.
    Serijski izpis se zapiše samo, če je bil serijski monitor plošče odprt.
    Po ustavitvi simulacije se zapiše posnetek zadnjega zagona z `lastrun="true"` (razširitev formata,
-   2026-12-15). **Amperixov `sim1.py` jo mora še upoštevati** (zdaj izpiše »simulacija ni tekla«).
-   `sim1.py` tudi obe vozlišči baterije označi »napajanje«, minus bi moral biti 0 V oz. minus vira.
+   2026-12-15). Amperixov `sim1.py` to upošteva od `sim1/n2` (PR Rokachello/amperix#1, 2026-12-21:
+   `lastrun`, polariteta baterije, `DcSource`, referenca 0 V brez mase).
+   Posnetek ob ustavitvi se med urejanjem vezja zavrže (`Circuit::amperixSnapshot`): simulacijo ustavi
+   tudi `Connector::closeCon`, preden nastavi končni pin (sesutje 2026-12-21, popravljeno).
 2. **»Prilepi kodo in zaženi«:** ukaz v kontekstnem meniju plošče Arduino (prilepi kodo, samodejna
    mapa skice, prevedi, naloži). Že obstoječe: gumb »Naloži« sam najprej prevede.
 3. Tipka (Push) je narisana kot debela črta brez kontaktov; Fixed Voltage in Rail imata nestandardna
