@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: slovenščina.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QApplication>
@@ -177,6 +178,7 @@ QString MainWindow::loc()
     if( m_lang == Pt_Brasil )  return "pt_BR";
     if( m_lang == Slovak )     return "sk";
     if( m_lang == Turkish )    return "tr";
+    if( m_lang == Slovenian )  return "sl"; // Amperix
 
     return "en";
 }
@@ -196,6 +198,7 @@ void MainWindow::setLoc( QString loc )
     else if( loc == "pt_BR" ) lang = Pt_Brasil;
     else if( loc == "sk" )    lang = Slovak;
     else if( loc == "tr" )    lang = Turkish;
+    else if( loc == "sl" )    lang = Slovenian; // Amperix
 
     m_lang = lang;
 }

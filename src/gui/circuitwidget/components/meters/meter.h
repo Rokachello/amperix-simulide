@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: getterja za zapis meritev v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #ifndef METER_H
@@ -21,6 +22,9 @@ class Meter : public Component, public eResistor
 
         bool swithchPins() { return m_switchPins; }
         void setSwitchPins( bool s );
+
+        double  dispValue() { return m_dispValue; } // Amperix: prikazana vrednost
+        QString unit()      { return m_unit; }
 
         virtual void initialize() override { m_crashed = false;}
         virtual void updateStep() override;

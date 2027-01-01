@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2020 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: serijski izpis za zapis v .sim1.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <QDomDocument>
@@ -544,6 +545,13 @@ void Mcu::slotOpenTerm( int num )
 {
     m_eMcu.m_usarts.at(num-1)->openMonitor( findIdLabel(), num );
     m_serialMon = num;
+}
+
+QString Mcu::serialOutText() // Amperix
+{
+    QString text;
+    for( McuUsart* usart : m_eMcu.m_usarts ) text += usart->monitorOutText();
+    return text;
 }
 
 int Mcu::serialMon()

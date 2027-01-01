@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-20: dvopolni napetostni vir.
  ***( see copyright.txt file at root folder )*******************************/
  
 #include "itemlibrary.h"
@@ -145,6 +146,7 @@ void ItemLibrary::loadItems()
     addItem( LAnalizer::libraryItem() );
     // Sources
     addItem( new LibraryItem( QObject::tr("Sources"), "", "","Sources", NULL ) );
+    addItem( Battery::libraryItemDc() ); // Amperix: dvopolni vir na vrhu skupine Viri
     addItem( FixedVolt::libraryItem() );
     addItem( Clock::libraryItem() );
     addItem( WaveGen::libraryItem() );

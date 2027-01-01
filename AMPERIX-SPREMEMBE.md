@@ -38,8 +38,71 @@ Vsaka spremenjena datoteka ima v glavi opombo »Spremenjeno za Amperix«.
 
 Datoteke ostanejo združljive: originalni SimulIDE 1.1.0 jih odpre brez sprememb.
 
+## 2026-12-15
+
+- **Meritve v shranjeni datoteki:** ob shranjevanju (Shrani, Shrani kot) program pred `</circuit>`
+  doda blok `<amperix format="amperix-sim1-meas/1" …>` z meritvami ob trenutku shranjevanja:
+  - `meter`: vsak voltmeter, ampermeter, sonda (Probe) in merilnik frekvence (vrednost v osnovni
+    enoti, decimalna pika);
+  - `led`: ali LED vidno sveti (svetlost vsaj 10 %, tj. tok vsaj 1 % največjega) in povprečni tok;
+  - `node`: napetost vsakega vozlišča z žico, podana z enim pinom komponente v vozlišču
+    (samo med simulacijo; masa samo enkrat);
+  - `serial`: zadnjih največ 500 znakov iz okna Output serijskega monitorja plošče (če je bil
+    monitor odprt).
+  Če simulacija ne teče, je `simulating="false"`, merilniki imajo vrednost 0, LED ne sveti, vozlišč ni.
+  Besedilo je ubežano (`&lt;`, `&quot;`, `&#10;` …), zato je vsak zapis v eni vrstici in se nobena
+  vrstica ne začne z `<item`: originalni SimulIDE 1.1 blok preskoči (ob shranjevanju z njim se izgubi).
+  Format je dogovorjen z Amperixom (`docs/simulide-format.md`). Varnostna kopija (backup) bloka nima.
+  Datoteke: nova `amperixmeas.cpp`, `amperixmeas.h`; spremenjene `circuit.cpp`, `meter.h`, `probe.h`,
+  `freqmeter.h`, `serialmon.h`, `usartmodule.cpp`, `usartmodule.h`, `mcu.cpp`, `mcu.h`
+  (samo branje vrednosti, delovanje elementov je nespremenjeno).
+
+- **Meritve po ustavitvi simulacije:** tik pred ustavitvijo (preden simulator napetosti postavi na 0)
+  program shrani posnetek meritev in električni odtis vezja (vezje brez atributov postavitve: položaj,
+  zasuk, oznake, potek žic). Če študent simulacijo ustavi in vezje šele nato shrani, se zapišejo
+  meritve zadnjega zagona, glava bloka pa ima `simulating="false" lastrun="true"` in čas zadnjega
+  zagona. Če se je vezje po ustavitvi električno spremenilo (vrednost, element, žica), posnetek ne
+  velja in se zapiše kot prej (ničle). Premik elementov posnetka ne razveljavi. Atribut `lastrun`
+  je razširitev formata amperix-sim1-meas/1, ki jo stari razčlenjevalnik prezre.
+  Datoteke: `amperixmeas.cpp`, `amperixmeas.h`, `circuit.cpp`, `circuit.h`, `simulator.cpp`.
+- **Simbol LED po IEC 60617:** dioda (poln trikotnik, prečka) z dvema puščicama navzven, brez kroga.
+  Ugasnjena LED je standardni črn simbol; ko sveti, se trikotnik in puščici obarvata v barvi LED,
+  okoli pa je sij; oboje je sorazmerno svetlosti. Prevelik tok: rdeč obris; uničena LED: siva.
+  Nova ikona v knjižnici. Datoteke: `led.cpp`, `led.h`, `src/icons/components/led.png`.
+- **Slovenščina:** nov prevod vmesnika (`resources/translations/simulide_sl.ts`, 1098 nizov; slovar
+  in skripta za posodobitev: `amperix_sl_slovar.py`) in prevod gradnikov Qt (`qt/qt_sl.ts`, iz
+  prevodov Qt 5 (LGPL/GPL), z dodanimi standardnimi gumbi Da/Ne/Shrani/Prekliči). Slovenščina je
+  privzeti jezik; drug jezik se izbere v Nastavitve → Program → Jezik (velja po ponovnem zagonu,
+  program to sporoči). Slovaščina je v izbiri označena »Slovenčina (SK)«, da je ni mogoče zamenjati.
+  Izvirnik prevodov Qt sploh ni naložil; zdaj se naložijo za izbrani jezik.
+  Datoteke: `main.cpp`, `mainwindow.cpp`, `mainwindow.h`, `appdialog.cpp`, `appdialog.ui`,
+  `application.qrc`.
+
+## 2026-12-20
+
+- **Dvopolni napetostni vir (DC):** nov element »Napetostni vir (DC)« na vrhu skupine Viri. Simbol je
+  krog z oznakama + in − v notranjosti (kot v učbenikih; formalno simbol po ANSI/IEEE, IEC 60617 ima
+  krog s črto v smeri vodnika, izbran je zaradi jasne polaritete). Znak − je vedno vodoraven, tudi ko
+  je element zasukan.
+  Napetost je vedno izpisana ob simbolu (privzeto 5 V), nastavi se v lastnostih. Električno je to
+  baterija z notranjo upornostjo 0,001 Ω; v datoteko se zapiše kot `itemtype="Battery"` z dodatnim
+  atributom `DcSource="true"`. Izvirni SimulIDE ga zato odpre kot baterijo (električno enako, le
+  simbol je drug), Amperix pa ga že prepozna kot vir. Vezje z virom deluje tudi brez mase.
+  Enopolni »viri« so v slovenskem prevodu preimenovani, da je jasno, da merijo proti masi:
+  »Stalna napetost (proti masi)«, »Napajalna linija (proti masi)«, »Nastavljiva napetost (proti masi)«.
+  Datoteke: `battery.cpp`, `battery.h`, `itemlibrary.cpp`, `application.qrc`,
+  nova ikona `src/icons/components/dcsource.png`, prevod `simulide_sl.ts`, `amperix_sl_slovar.py`.
+- **Napetosti vozlišč v vezju brez mase:** če vezje nima mase niti elementa, ki je vezan nanjo
+  (enopolni vir, plošča, logika ...), so absolutne napetosti v simulatorju poljubne. Blok meritev jih
+  takrat zapiše glede na negativni pol prvega vira (baterije). Datoteka: `amperixmeas.cpp`.
+
 # Changes from SimulIDE 1.1.0 (English)
 
 Modified version of SimulIDE 1.1.0, GNU GPL v3. 2026-12-07: IEC 60617 electrolytic capacitor symbol
 with a clear + sign; version marking (About dialog, `amperix="1"` in the file header, rev 2200);
-Windows build workflow. Files stay compatible with the original SimulIDE 1.1.0.
+Windows build workflow. 2026-12-15: measurement block
+(meters, LEDs, node voltages, serial output) appended before `</circuit>` on save, including the
+last run if the simulation was stopped before saving; IEC 60617 LED symbol with brightness display;
+Slovenian translation (default language). 2026-12-20: two-terminal DC voltage source (circle with + and −;
+stored as a Battery with `DcSource="true"`); node voltages of circuits without ground are written
+relative to the source's negative terminal. Files stay compatible with the original SimulIDE 1.1.0.

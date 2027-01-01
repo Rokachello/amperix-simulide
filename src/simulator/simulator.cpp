@@ -1,6 +1,7 @@
 /***************************************************************************
  *   Copyright (C) 2012 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: posnetek meritev ob ustavitvi.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <qtconcurrentrun.h>
@@ -339,8 +340,12 @@ void Simulator::stopSim()
         this->killTimer( m_timerId );
         m_timerId = 0;
     }
+    bool wasRunning = m_state > SIM_STARTING; // Amperix
     m_state = SIM_STOPPED;
     if( !m_CircuitFuture.isFinished() ) m_CircuitFuture.waitForFinished();
+
+    // Amperix: meritve zadnjega zagona za shranjevanje po ustavitvi (pred brisanjem napetosti)
+    if( wasRunning && Circuit::self() ) Circuit::self()->amperixSnapshot();
 
     qDebug() << "\n    Simulation Stopped ";
 

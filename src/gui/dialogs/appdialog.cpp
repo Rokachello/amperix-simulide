@@ -1,9 +1,11 @@
 /***************************************************************************
  *   Copyright (C) 2021 by Santiago González                               *
  *                                                                         *
+ *   Spremenjeno za Amperix (github.com/Rokachello/amperix-simulide), 2026-12-15: obvestilo ob menjavi jezika.
  ***( see copyright.txt file at root folder )*******************************/
 
 #include <math.h>
+#include <QMessageBox>
 
 #include "appdialog.h"
 #include "mainwindow.h"
@@ -106,7 +108,11 @@ void AppDialog::updtValues(){}
 
 void AppDialog::on_language_currentIndexChanged( int index )
 {
+    bool changed = (Langs)index != MainWindow::self()->lang(); // Amperix
     MainWindow::self()->setLang( (Langs)index );
+    if( changed && isVisible() )
+        QMessageBox::information( this, tr("Language"),
+                                  tr("The language will change when SimulIDE is restarted.") );
 }
 
 void AppDialog::on_fontScale_valueChanged( double scale )
